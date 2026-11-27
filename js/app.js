@@ -1035,7 +1035,8 @@ const App = (() => {
   const GITHUB_REPO_OWNER = 'Abdur07-svg';
   const GITHUB_REPO_NAME = 'FileForge';
   const GITHUB_APK_FILENAME = 'FileForge-Mobile.apk';
-  const LATEST_RELEASE_APK_URL = `https://github.com/${GITHUB_REPO_OWNER}/${GITHUB_REPO_NAME}/releases/latest/download/${GITHUB_APK_FILENAME}`;
+  // Serve direct local APK file hosted with the website, falling back to GitHub release if needed
+  const LATEST_RELEASE_APK_URL = 'assets/FileForge-Mobile.apk';
   const GITHUB_RELEASES_PAGE_URL = `https://github.com/${GITHUB_REPO_OWNER}/${GITHUB_REPO_NAME}/releases`;
 
   let isTriggeringApkDownload = false;
