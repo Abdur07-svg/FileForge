@@ -109,83 +109,89 @@ def run_cmd(cmd, cwd=BASE_DIR):
     return res
 
 def generate_crisp_icons():
-    """Generates ultra high-definition, anti-aliased Android launcher icons"""
-    scale = 2
-    master_size = 512 * scale
-    W, H = master_size, master_size
-
-    def create_master_icon(is_round=False):
-        # 1. Vibrant Background Gradient
-        grad = Image.new('RGBA', (W, H), (0, 0, 0, 0))
-        for y in range(H):
-            for x in range(W):
-                t = (x + y) / (W + H)
-                if t < 0.5:
-                    p = t / 0.5
-                    r = int(99 + p * (139 - 99))
-                    g = int(102 + p * (92 - 102))
-                    b = int(241 + p * (246 - 241))
-                else:
-                    p = (t - 0.5) / 0.5
-                    r = int(139 + p * (236 - 139))
-                    g = int(92 + p * (72 - 92))
-                    b = int(246 + p * (153 - 246))
-                grad.putpixel((x, y), (r, g, b, 255))
-
+    """Generates ultra high-definition Android launcher icons from Fileforge Logo.png"""
+    logo_file = os.path.join(BASE_DIR, 'assets', 'icons', 'Fileforge Logo.png')
+    if os.path.exists(logo_file):
+        src_logo = Image.open(logo_file).convert('RGBA')
+        W, H = src_logo.size
+        sq_master = src_logo
+        round_master = src_logo.copy()
         mask = Image.new('L', (W, H), 0)
-        draw_mask = ImageDraw.Draw(mask)
-        margin = int(W * (3.5 / 48))
-        if is_round:
-            draw_mask.ellipse([margin, margin, W - margin, H - margin], fill=255)
-        else:
-            rx = int(W * (12 / 48))
-            draw_mask.rounded_rectangle([margin, margin, W - margin, H - margin], radius=rx, fill=255)
+        draw = ImageDraw.Draw(mask)
+        draw.ellipse((0, 0, W, H), fill=255)
+        round_master.putalpha(mask)
+        rd_master = round_master
+    else:
+        scale = 2
+        master_size = 512 * scale
+        W, H = master_size, master_size
 
-        bg = Image.composite(grad, Image.new('RGBA', (W, H), (0,0,0,0)), mask)
+        def create_master_icon(is_round=False):
+            grad = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+            for y in range(H):
+                for x in range(W):
+                    t = (x + y) / (W + H)
+                    if t < 0.5:
+                        p = t / 0.5
+                        r = int(99 + p * (139 - 99))
+                        g = int(102 + p * (92 - 102))
+                        b = int(241 + p * (246 - 241))
+                    else:
+                        p = (t - 0.5) / 0.5
+                        r = int(139 + p * (236 - 139))
+                        g = int(92 + p * (72 - 92))
+                        b = int(246 + p * (153 - 246))
+                    grad.putpixel((x, y), (r, g, b, 255))
 
-        def pt(x, y):
-            return (int(x * W / 48), int(y * H / 48))
+            mask = Image.new('L', (W, H), 0)
+            draw_mask = ImageDraw.Draw(mask)
+            margin = int(W * (3.5 / 48))
+            if is_round:
+                draw_mask.ellipse([margin, margin, W - margin, H - margin], fill=255)
+            else:
+                rx = int(W * (12 / 48))
+                draw_mask.rounded_rectangle([margin, margin, W - margin, H - margin], radius=rx, fill=255)
 
-        # Document / File Sheet
-        doc_layer = Image.new('RGBA', (W, H), (0, 0, 0, 0))
-        doc_draw = ImageDraw.Draw(doc_layer)
-        doc_points = [
-            pt(16, 12), pt(27, 12), pt(34, 19), pt(34, 34),
-            pt(32, 36), pt(16, 36), pt(14, 34), pt(14, 14)
-        ]
-        doc_draw.polygon(doc_points, fill=(255, 255, 255, 250))
+            bg = Image.composite(grad, Image.new('RGBA', (W, H), (0,0,0,0)), mask)
 
-        # Corner fold detail
-        fold_back = [pt(27, 12), pt(34, 19), pt(28, 19), pt(27, 18)]
-        doc_draw.polygon(fold_back, fill=(203, 213, 225, 255))
+            def pt(x, y):
+                return (int(x * W / 48), int(y * H / 48))
 
-        # Lightning / Forge Bolt
-        bolt_points = [
-            pt(25, 20.5), pt(18.5, 28), pt(24, 28), pt(23, 33.5),
-            pt(29.5, 26), pt(24, 26), pt(25, 20.5)
-        ]
-        bolt_mask = Image.new('L', (W, H), 0)
-        b_draw = ImageDraw.Draw(bolt_mask)
-        b_draw.polygon(bolt_points, fill=255)
+            doc_layer = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+            doc_draw = ImageDraw.Draw(doc_layer)
+            doc_points = [
+                pt(16, 12), pt(27, 12), pt(34, 19), pt(34, 34),
+                pt(32, 36), pt(16, 36), pt(14, 34), pt(14, 14)
+            ]
+            doc_draw.polygon(doc_points, fill=(255, 255, 255, 250))
+            fold_back = [pt(27, 12), pt(34, 19), pt(28, 19), pt(27, 18)]
+            doc_draw.polygon(fold_back, fill=(203, 213, 225, 255))
 
-        flame_grad = Image.new('RGBA', (W, H), (0, 0, 0, 0))
-        for y in range(int(12 * H / 48), int(36 * H / 48)):
-            p = (y - (12 * H / 48)) / (24 * H / 48)
-            p = max(0.0, min(1.0, p))
-            r = int(245 + p * (239 - 245))
-            g = int(158 + p * (68 - 158))
-            b = int(11 + p * (68 - 11))
-            for x in range(W):
-                flame_grad.putpixel((x, y), (r, g, b, 255))
+            bolt_points = [
+                pt(25, 20.5), pt(18.5, 28), pt(24, 28), pt(23, 33.5),
+                pt(29.5, 26), pt(24, 26), pt(25, 20.5)
+            ]
+            bolt_mask = Image.new('L', (W, H), 0)
+            b_draw = ImageDraw.Draw(bolt_mask)
+            b_draw.polygon(bolt_points, fill=255)
 
-        bolt_img = Image.composite(flame_grad, Image.new('RGBA', (W, H), (0,0,0,0)), bolt_mask)
+            flame_grad = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+            for y in range(int(12 * H / 48), int(36 * H / 48)):
+                p = (y - (12 * H / 48)) / (24 * H / 48)
+                p = max(0.0, min(1.0, p))
+                r = int(245 + p * (239 - 245))
+                g = int(158 + p * (68 - 158))
+                b = int(11 + p * (68 - 11))
+                for x in range(W):
+                    flame_grad.putpixel((x, y), (r, g, b, 255))
 
-        final = Image.alpha_composite(bg, doc_layer)
-        final = Image.alpha_composite(final, bolt_img)
-        return final
+            bolt_img = Image.composite(flame_grad, Image.new('RGBA', (W, H), (0,0,0,0)), bolt_mask)
+            final = Image.alpha_composite(bg, doc_layer)
+            final = Image.alpha_composite(final, bolt_img)
+            return final
 
-    sq_master = create_master_icon(is_round=False)
-    rd_master = create_master_icon(is_round=True)
+        sq_master = create_master_icon(is_round=False)
+        rd_master = create_master_icon(is_round=True)
 
     # Save to all Android density buckets
     density_map = {
