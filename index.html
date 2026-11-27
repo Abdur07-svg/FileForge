@@ -16,6 +16,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="style.css?v=1.0.6">
+  <link rel="stylesheet" href="css/pvc-card-maker.css">
 
   <script src="vendor/pdf-lib.min.js"></script>
   <script src="vendor/pdf.min.js"></script>
@@ -93,6 +94,10 @@
                 <div class="dropdown-item-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><rect x="8" y="12" width="8" height="6" rx="1"></rect></svg></div>
                 <div class="dropdown-item-text"><span class="dropdown-item-title">Image to PDF</span><span class="dropdown-item-desc">Photos to PDF with editor</span></div>
               </a>
+              <a href="#pvc-card-maker" class="dropdown-item" data-tool="pvc-card-maker">
+                <div class="dropdown-item-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"></rect><circle cx="9" cy="10" r="2"></circle><line x1="15" y1="8" x2="17" y2="8"></line><line x1="15" y1="12" x2="17" y2="12"></line><line x1="7" y1="16" x2="17" y2="16"></line></svg></div>
+                <div class="dropdown-item-text"><span class="dropdown-item-title">PVC Card Maker</span><span class="dropdown-item-desc">PAN, Aadhaar &amp; Voter ID print ready</span></div>
+              </a>
             </div>
           </li>
 
@@ -157,6 +162,10 @@
               <a href="#image-to-pdf" class="dropdown-item" data-tool="image-to-pdf">
                 <div class="dropdown-item-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><rect x="8" y="12" width="8" height="6" rx="1"></rect></svg></div>
                 <div class="dropdown-item-text"><span class="dropdown-item-title">Image to PDF</span><span class="dropdown-item-desc">Photos to PDF with editor</span></div>
+              </a>
+              <a href="#pvc-card-maker" class="dropdown-item" data-tool="pvc-card-maker">
+                <div class="dropdown-item-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"></rect><circle cx="9" cy="10" r="2"></circle><line x1="15" y1="8" x2="17" y2="8"></line><line x1="15" y1="12" x2="17" y2="12"></line><line x1="7" y1="16" x2="17" y2="16"></line></svg></div>
+                <div class="dropdown-item-text"><span class="dropdown-item-title">PVC Card Maker</span><span class="dropdown-item-desc">Extract &amp; prepare PVC cards</span></div>
               </a>
             </div>
           </li>
@@ -443,13 +452,13 @@
           </div>
 
           <div class="filter-pills-row">
-            <button type="button" class="filter-pill active" data-filter="all">All Tools (52)</button>
-            <button type="button" class="filter-pill" data-filter="pdf">PDF Tools (16)</button>
-            <button type="button" class="filter-pill" data-filter="image">Image Tools (29)</button>
+            <button type="button" class="filter-pill active" data-filter="all">All Tools (53)</button>
+            <button type="button" class="filter-pill" data-filter="pdf">PDF Tools (17)</button>
+            <button type="button" class="filter-pill" data-filter="image">Image Tools (30)</button>
             <button type="button" class="filter-pill" data-filter="file">File Utilities (8)</button>
             <button type="button" class="filter-pill" data-filter="compress">Compress (2)</button>
             <button type="button" class="filter-pill" data-filter="convert">Convert (19)</button>
-            <button type="button" class="filter-pill" data-filter="edit">Edit &amp; Organize (14)</button>
+            <button type="button" class="filter-pill" data-filter="edit">Edit &amp; Organize (15)</button>
             <button type="button" class="filter-pill" data-filter="security">Security &amp; Privacy (3)</button>
           </div>
         </div>
@@ -458,6 +467,21 @@
 
     <section id="tools-grid-section" class="tools-section">
       <div class="container">        <div id="tools-grid" class="tools-grid">
+
+          <div class="tool-card" data-tool="pvc-card-maker" tabindex="0" role="button">
+            <div class="tool-card-header">
+              <div class="tool-card-icon" style="color: var(--color-primary, #6366f1);">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"></rect><circle cx="9" cy="10" r="2"></circle><line x1="15" y1="8" x2="17" y2="8"></line><line x1="15" y1="12" x2="17" y2="12"></line><line x1="7" y1="16" x2="17" y2="16"></line></svg>
+              </div>
+              <span class="tool-badge" style="background: rgba(99, 102, 241, 0.15); color: #818cf8; border: 1px solid rgba(99, 102, 241, 0.3);">New</span>
+            </div>
+            <h3 class="tool-card-title">PVC Card Maker</h3>
+            <p class="tool-card-desc">Extract PAN, Aadhaar, and Voter ID cards from PDFs or images, adjust cropping, and prepare print-ready PVC card layouts.</p>
+            <div class="tool-card-footer">
+              <span>Make PVC Card</span>
+              <svg class="tool-card-arrow" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+            </div>
+          </div>
 
           <div class="tool-card" data-tool="pdf-compressor" tabindex="0" role="button">
             <div class="tool-card-header">
@@ -1284,7 +1308,840 @@
           <p id="active-tool-desc">Tool Description</p>
         </div>
 
-        <div id="tool-pdf-compressor" class="tool-workspace-container hidden">
+        <div id="tool-pvc-card-maker" class="tool-workspace-container hidden">
+  <div class="stepper-container no-print" id="stepper-container" style="display: none;">
+    <div class="container">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+        <button class="btn btn-ghost btn-sm" id="btn-back-landing">
+          <i data-lucide="arrow-left" style="width: 16px; height: 16px;"></i>
+          <span>Exit to All Tools</span>
+        </button>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span style="font-size: 0.8125rem; color: var(--color-text-secondary);">Current Document:</span>
+          <span class="badge badge-blue" id="selected-doc-badge">PAN Card</span>
+        </div>
+      </div>
+
+      <div class="stepper">
+        <div class="stepper-progress-fill" id="stepper-progress-fill"></div>
+
+        <button class="step-item active" data-step="1">
+          <div class="step-circle">1</div>
+          <span class="step-title">Select Card</span>
+        </button>
+
+        <button class="step-item" data-step="2">
+          <div class="step-circle">2</div>
+          <span class="step-title">Upload</span>
+        </button>
+
+        <button class="step-item" data-step="3">
+          <div class="step-circle">3</div>
+          <span class="step-title">Detect & Crop</span>
+        </button>
+
+        <button class="step-item" data-step="4">
+          <div class="step-circle">4</div>
+          <span class="step-title">Print Studio</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <main id="view-workspace" class="container" style="display: none; padding-bottom: 60px;">
+
+    <section class="step-panel" data-step="1">
+      <div class="section-header">
+        <h2 class="section-title">Select Your Document Type</h2>
+        <p class="section-desc">Choose the identity document you want to prepare for PVC printing.</p>
+      </div>
+
+      <div class="privacy-banner">
+        <i data-lucide="shield-check" class="privacy-banner-icon" style="width: 20px; height: 20px;"></i>
+        <span>
+          <strong>Privacy Guaranteed:</strong> All document processing and crop detection occurs 100% locally in your browser memory.
+        </span>
+      </div>
+
+      <div class="doc-grid">
+
+        <div class="doc-card selected" data-doctype="pan">
+          <div class="doc-card-badge">
+            <span class="badge badge-blue">NSDL / UTIITSL</span>
+          </div>
+          <div class="doc-card-header">
+            <div class="doc-icon-wrapper icon-pan">
+              <i data-lucide="file-badge" style="width: 24px; height: 24px;"></i>
+            </div>
+            <div>
+              <div class="doc-card-title">PAN Card</div>
+              <span style="font-size: 0.75rem; color: var(--color-text-muted);">85.60 × 53.98 mm</span>
+            </div>
+          </div>
+          <p class="doc-card-desc">Income Tax Department e-PAN letter PDF. Card located in the TOP portion.</p>
+          <div class="doc-preview-box">
+            <div class="mock-card mock-pan">
+              <div class="mock-header">
+                <div class="mock-emblem"></div>
+                <div class="mock-title-line"></div>
+              </div>
+              <div class="mock-body">
+                <div class="mock-photo"></div>
+                <div class="mock-lines">
+                  <div class="mock-line" style="width: 80%;"></div>
+                  <div class="mock-line" style="width: 60%;"></div>
+                  <div class="mock-line" style="width: 90%;"></div>
+                </div>
+                <div class="mock-qr"></div>
+              </div>
+              <div style="height: 3px; background: #2563EB; border-radius: 2px;"></div>
+            </div>
+          </div>
+          <button class="btn btn-secondary btn-sm" style="width: 100%;">Select PAN Card</button>
+        </div>
+
+        <div class="doc-card" data-doctype="aadhaar">
+          <div class="doc-card-badge">
+            <span class="badge badge-warning">Front & Back</span>
+          </div>
+          <div class="doc-card-header">
+            <div class="doc-icon-wrapper icon-aadhaar">
+              <i data-lucide="shield-alert" style="width: 24px; height: 24px;"></i>
+            </div>
+            <div>
+              <div class="doc-card-title">Aadhaar Card</div>
+              <span style="font-size: 0.75rem; color: var(--color-text-muted);">UIDAI e-Aadhaar</span>
+            </div>
+          </div>
+          <p class="doc-card-desc">UIDAI e-Aadhaar PDF letter. Cards located in the BOTTOM portion.</p>
+          <div class="doc-preview-box">
+            <div class="mock-card mock-aadhaar">
+              <div class="mock-header">
+                <div class="mock-emblem"></div>
+                <div class="mock-title-line" style="background: #EA580C;"></div>
+              </div>
+              <div class="mock-body">
+                <div class="mock-photo"></div>
+                <div class="mock-lines">
+                  <div class="mock-line" style="width: 75%;"></div>
+                  <div class="mock-line" style="width: 55%;"></div>
+                  <div class="mock-line" style="width: 85%;"></div>
+                </div>
+                <div class="mock-qr"></div>
+              </div>
+              <div style="height: 3px; background: #EA580C; border-radius: 2px;"></div>
+            </div>
+          </div>
+          <button class="btn btn-secondary btn-sm" style="width: 100%;">Select Aadhaar</button>
+        </div>
+
+        <div class="doc-card" data-doctype="voter">
+          <div class="doc-card-badge">
+            <span class="badge badge-green">e-EPIC</span>
+          </div>
+          <div class="doc-card-header">
+            <div class="doc-icon-wrapper icon-voter">
+              <i data-lucide="vote" style="width: 24px; height: 24px;"></i>
+            </div>
+            <div>
+              <div class="doc-card-title">Voter ID Card</div>
+              <span style="font-size: 0.75rem; color: var(--color-text-muted);">Election Commission</span>
+            </div>
+          </div>
+          <p class="doc-card-desc">Election Commission e-EPIC document. Cards located in the TOP portion.</p>
+          <div class="doc-preview-box">
+            <div class="mock-card mock-voter">
+              <div class="mock-header">
+                <div class="mock-emblem"></div>
+                <div class="mock-title-line" style="background: #16A34A;"></div>
+              </div>
+              <div class="mock-body">
+                <div class="mock-photo"></div>
+                <div class="mock-lines">
+                  <div class="mock-line" style="width: 70%;"></div>
+                  <div class="mock-line" style="width: 80%;"></div>
+                  <div class="mock-line" style="width: 60%;"></div>
+                </div>
+                <div class="mock-qr"></div>
+              </div>
+              <div style="height: 3px; background: #16A34A; border-radius: 2px;"></div>
+            </div>
+          </div>
+          <button class="btn btn-secondary btn-sm" style="width: 100%;">Select Voter ID</button>
+        </div>
+      </div>
+
+      <div class="sample-docs-bar">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <i data-lucide="sparkles" style="color: var(--color-primary-blue); width: 18px; height: 18px;"></i>
+          <span style="font-size: 0.875rem; font-weight: 600;">Want to test right away without uploading a personal document?</span>
+        </div>
+        <div class="sample-buttons">
+          <button class="btn btn-secondary btn-sm" id="btn-sample-pan">
+            <i data-lucide="file-check" style="width: 14px; height: 14px;"></i>
+            <span>Try Sample e-PAN</span>
+          </button>
+          <button class="btn btn-secondary btn-sm" id="btn-sample-aadhaar">
+            <i data-lucide="file-check" style="width: 14px; height: 14px;"></i>
+            <span>Try Sample e-Aadhaar</span>
+          </button>
+          <button class="btn btn-secondary btn-sm" id="btn-sample-voter">
+            <i data-lucide="file-check" style="width: 14px; height: 14px;"></i>
+            <span>Try Sample e-EPIC</span>
+          </button>
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; margin-top: 32px;">
+        <button class="btn btn-primary btn-lg" id="btn-step1-continue">
+          <span>Continue to Upload</span>
+          <i data-lucide="arrow-right" style="width: 18px; height: 18px;"></i>
+        </button>
+      </div>
+    </section>
+
+    <section class="step-panel" data-step="2" style="display: none;">
+      <div class="section-header">
+        <h2 class="section-title">Upload Document</h2>
+        <p class="section-desc">Upload your original PDF or image file. Multi-page PDFs are fully supported.</p>
+      </div>
+
+      <div class="upload-card">
+        <div class="dropzone" id="upload-dropzone">
+          <input type="file" id="file-input" class="sr-only" accept=".pdf,image/jpeg,image/png,image/webp" />
+          <div class="dropzone-icon-box">
+            <i data-lucide="upload-cloud" style="width: 32px; height: 32px;"></i>
+          </div>
+          <div class="dropzone-title">Drag & drop your document here, or browse files</div>
+          <div class="dropzone-subtitle">Supports official PDF letters and scanned image copies</div>
+
+          <div class="format-tags">
+            <span class="format-tag">.PDF</span>
+            <span class="format-tag">.JPG</span>
+            <span class="format-tag">.PNG</span>
+            <span class="format-tag">.WEBP</span>
+            <span class="format-tag" style="background: var(--color-blue-subtle); color: var(--color-primary-blue);">Up to 25MB</span>
+          </div>
+        </div>
+
+        <div class="upload-progress-container" id="upload-progress-container">
+          <div class="progress-header">
+            <span id="upload-progress-text">Processing document...</span>
+            <span id="upload-progress-percent">0%</span>
+          </div>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="upload-progress-bar"></div>
+          </div>
+        </div>
+
+        <div class="pdf-pages-section" id="pdf-pages-section">
+          <div class="pdf-pages-title">
+            <i data-lucide="layers" style="width: 16px; height: 16px; display: inline-block; vertical-align: middle;"></i>
+            Multiple Pages Detected — Select the page containing your card:
+          </div>
+          <div class="pdf-pages-grid" id="pdf-pages-grid">
+
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; max-width: 860px; margin: 32px auto 0;">
+        <button class="btn btn-secondary btn-step-back">
+          <i data-lucide="arrow-left" style="width: 18px; height: 18px;"></i>
+          <span>Back</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="step-panel" data-step="3" style="display: none;">
+      <div class="section-header" style="margin-bottom: 16px;">
+        <h2 class="section-title">Smart Card Boundary & Crop</h2>
+        <p class="section-desc">Card automatically detected. Adjust position with Arrow Keys (Shift for fast move) or touch drag.</p>
+      </div>
+
+      <div class="crop-slot-guide-banner" id="crop-slot-guide-banner">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; width: 100%;">
+          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <span class="badge badge-green" id="crop-mode-badge"><i data-lucide="sparkles" style="width: 12px; height: 12px;"></i> AUTO CROP</span>
+            <span class="badge badge-blue" id="current-slot-badge">FRONT SIDE ACTIVE</span>
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <div class="btn-group-toggle" id="slot-toggle-group" style="width: 210px;">
+              <button class="btn-toggle-option active" id="btn-slot-front">
+                <i data-lucide="square" style="width: 13px; height: 13px;"></i>
+                <span>Front Side</span>
+              </button>
+              <button class="btn-toggle-option" id="btn-slot-back">
+                <i data-lucide="square" style="width: 13px; height: 13px;"></i>
+                <span>Back Side</span>
+              </button>
+            </div>
+            <button class="btn btn-secondary btn-sm" id="btn-upload-back-side" title="Upload Back Side Separately only if in a different file">
+              <i data-lucide="folder-plus" style="width: 14px; height: 14px;"></i>
+              <span>2nd File</span>
+            </button>
+            <input type="file" id="file-input-back" class="sr-only" accept=".pdf,image/jpeg,image/png,image/webp" />
+          </div>
+        </div>
+      </div>
+
+      <div class="crop-workspace">
+
+        <div class="crop-body">
+
+          <div id="crop-workspace-container" style="flex: 1; min-height: 500px; display: flex;">
+
+          </div>
+
+          <div class="crop-side-panel">
+            <div class="crop-preview-box">
+              <div class="crop-preview-title">
+                <span>Cropped Preview</span>
+                <span class="badge badge-blue">CR80</span>
+              </div>
+              <div class="crop-preview-canvas-wrap">
+                <canvas id="crop-live-preview-canvas"></canvas>
+              </div>
+            </div>
+
+            <div class="crop-metrics-list">
+              <div class="crop-metric-row">
+                <span>Extracted Pixels:</span>
+                <span class="crop-metric-val" id="crop-metric-pixels">0 × 0 px</span>
+              </div>
+              <div class="crop-metric-row">
+                <span>Physical Print Size:</span>
+                <span class="crop-metric-val" id="crop-metric-mm">85.6 × 54.0 mm</span>
+              </div>
+              <div class="crop-metric-row">
+                <span>Aspect Ratio:</span>
+                <span class="crop-metric-val" id="crop-metric-ar">1.586</span>
+              </div>
+            </div>
+
+            <div class="redact-control-box">
+              <div class="redact-title">
+                <i data-lucide="shield" style="width: 15px; height: 15px; color: var(--color-warning);"></i>
+                <span>Privacy Redaction</span>
+              </div>
+              <div class="redact-desc">
+                Mask the first 8 digits of your Aadhaar or signature before printing onto PVC.
+              </div>
+              <div style="display: flex; gap: 6px;">
+                <button class="btn btn-secondary btn-sm" id="btn-mask-aadhaar" style="flex: 1; font-size: 0.75rem;">
+                  <i data-lucide="eye-off" style="width: 12px; height: 12px;"></i>
+                  <span>Mask 8 Digits</span>
+                </button>
+                <button class="btn btn-ghost btn-sm" id="btn-clear-mask" title="Remove Mask">
+                  <i data-lucide="x" style="width: 14px; height: 14px;"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="crop-shortcuts-box desktop-only" id="crop-shortcuts-panel">
+              <div class="shortcuts-header">
+                <div style="display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 0.8125rem;">
+                  <i data-lucide="keyboard" style="width: 14px; height: 14px; color: var(--color-primary-blue);"></i>
+                  <span>Keyboard Controls</span>
+                </div>
+              </div>
+              <div class="shortcuts-grid">
+                <div class="shortcut-row"><span class="shortcut-desc">Move Card</span><kbd class="kbd-key">Arrow Keys</kbd></div>
+                <div class="shortcut-row"><span class="shortcut-desc">Fast Move</span><kbd class="kbd-key">Shift + Arrows</kbd></div>
+                <div class="shortcut-row"><span class="shortcut-desc">Zoom In / Out</span><kbd class="kbd-key">+ / -</kbd></div>
+                <div class="shortcut-row"><span class="shortcut-desc">Rotate 90°</span><kbd class="kbd-key">R</kbd></div>
+                <div class="shortcut-row"><span class="shortcut-desc">Undo / Redo</span><kbd class="kbd-key">Ctrl+Z / Y</kbd></div>
+                <div class="shortcut-row"><span class="shortcut-desc">Confirm Crop</span><kbd class="kbd-key">Enter</kbd></div>
+                <div class="shortcut-row"><span class="shortcut-desc">Cancel / Back</span><kbd class="kbd-key">Esc</kbd></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="crop-simple-control-dock">
+
+          <div class="control-dock-card">
+            <div class="dock-card-label">
+              <i data-lucide="move-horizontal" style="width: 13px; height: 13px;"></i>
+              <span>Width</span>
+            </div>
+            <div class="dock-btn-group">
+              <button class="btn btn-secondary btn-sm btn-hold-repeat" id="btn-crop-width-dec" title="Narrow Width (Hold to repeat)">
+                <i data-lucide="minus" style="width: 14px; height: 14px;"></i>
+                <span>Narrow</span>
+              </button>
+              <button class="btn btn-secondary btn-sm btn-hold-repeat" id="btn-crop-width-inc" title="Widen Width (Hold to repeat)">
+                <i data-lucide="plus" style="width: 14px; height: 14px;"></i>
+                <span>Widen</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="control-dock-card">
+            <div class="dock-card-label">
+              <i data-lucide="move-vertical" style="width: 13px; height: 13px;"></i>
+              <span>Height</span>
+            </div>
+            <div class="dock-btn-group">
+              <button class="btn btn-secondary btn-sm btn-hold-repeat" id="btn-crop-height-dec" title="Decrease Height (Hold to repeat)">
+                <i data-lucide="minus" style="width: 14px; height: 14px;"></i>
+                <span>Shrink</span>
+              </button>
+              <button class="btn btn-secondary btn-sm btn-hold-repeat" id="btn-crop-height-inc" title="Increase Height (Hold to repeat)">
+                <i data-lucide="plus" style="width: 14px; height: 14px;"></i>
+                <span>Expand</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="control-dock-card" style="flex: 1.2; min-width: 220px;">
+            <div class="dock-card-label">
+              <i data-lucide="zoom-in" style="width: 13px; height: 13px;"></i>
+              <span>Zoom View</span>
+              <span class="dock-val-badge" id="crop-zoom-label">100%</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <button class="btn btn-secondary btn-icon-sm btn-hold-repeat" id="btn-crop-zoom-out" title="Zoom Out (Hold to repeat)">
+                <i data-lucide="minus" style="width: 13px; height: 13px;"></i>
+              </button>
+              <input type="range" class="crop-zoom-slider" id="crop-zoom-slider" min="20" max="300" step="5" value="100" />
+              <button class="btn btn-secondary btn-icon-sm btn-hold-repeat" id="btn-crop-zoom-in" title="Zoom In (Hold to repeat)">
+                <i data-lucide="plus" style="width: 13px; height: 13px;"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="control-dock-card" style="min-width: 220px;">
+            <div class="dock-card-label">
+              <i data-lucide="compass" style="width: 13px; height: 13px;"></i>
+              <span>Fine Rotate</span>
+              <span class="dock-val-badge" id="crop-rotation-angle">0.0°</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <button class="btn btn-secondary btn-icon-sm btn-hold-repeat" id="btn-rotate-fine-left" title="Fine Rotate Left -0.5° (Hold to repeat)" type="button">
+                <i data-lucide="rotate-ccw" style="width: 13px; height: 13px;"></i>
+              </button>
+              <input type="range" class="crop-fine-rotation-slider" id="crop-fine-rotation-slider" min="-10" max="10" step="0.1" value="0" />
+              <button class="btn btn-secondary btn-icon-sm btn-hold-repeat" id="btn-rotate-fine-right" title="Fine Rotate Right +0.5° (Hold to repeat)" type="button">
+                <i data-lucide="rotate-cw" style="width: 13px; height: 13px;"></i>
+              </button>
+              <button class="btn btn-ghost btn-icon-sm" id="btn-rotate-reset" title="Reset Rotation to 0.0°" type="button">
+                <i data-lucide="refresh-cw" style="width: 12px; height: 12px;"></i>
+              </button>
+            </div>
+          </div>
+
+          <div style="display: none;" aria-hidden="true">
+            <button id="btn-nudge-left"></button>
+            <button id="btn-nudge-up"></button>
+            <button id="btn-nudge-down"></button>
+            <button id="btn-nudge-right"></button>
+          </div>
+        </div>
+
+        <details class="crop-advanced-accordion" id="crop-advanced-accordion">
+          <summary class="crop-advanced-summary">
+            <div class="advanced-summary-left">
+              <i data-lucide="sliders-horizontal" style="width: 15px; height: 15px;"></i>
+              <span>Advanced Adjustments</span>
+              <span class="advanced-tag">Optional</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span style="font-size: 0.75rem; color: var(--color-text-muted);">Corner handles, rotation, ratios</span>
+              <i data-lucide="chevron-down" class="accordion-arrow" style="width: 16px; height: 16px;"></i>
+            </div>
+          </summary>
+          <div class="crop-advanced-body">
+
+            <div class="advanced-ctrl-col">
+              <label>Corner Handles:</label>
+              <button class="btn btn-secondary btn-sm" id="btn-toggle-handles" type="button">
+                <i data-lucide="frame" style="width: 13px; height: 13px;"></i>
+                <span id="btn-toggle-handles-text">Show 8 Handles</span>
+              </button>
+            </div>
+
+            <div class="advanced-ctrl-col">
+              <label>Aspect Ratio:</label>
+              <select class="toolbar-select" id="select-crop-aspect">
+                <option value="cr80" selected>CR80 PVC (85.60 × 53.98 mm)</option>
+                <option value="original">Original Ratio</option>
+                <option value="free">Free Crop</option>
+                <option value="1:1">Square (1:1)</option>
+                <option value="custom">Custom Ratio...</option>
+              </select>
+            </div>
+
+            <div class="advanced-ctrl-col">
+              <label>Rotate Document:</label>
+              <div style="display: flex; gap: 4px;">
+                <button class="btn btn-secondary btn-sm" id="btn-crop-rotate-left" title="Rotate 90° CCW" type="button">
+                  <i data-lucide="rotate-ccw" style="width: 13px; height: 13px;"></i>
+                  <span>90° Left</span>
+                </button>
+                <button class="btn btn-secondary btn-sm" id="btn-crop-rotate-right" title="Rotate 90° CW" type="button">
+                  <i data-lucide="rotate-cw" style="width: 13px; height: 13px;"></i>
+                  <span>90° Right</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="advanced-ctrl-col">
+              <label>Guides & Align:</label>
+              <div style="display: flex; gap: 4px;">
+                <button class="btn-icon btn-icon-sm active" id="btn-crop-grid-toggle" title="Toggle 3x3 Grid" type="button">
+                  <i data-lucide="grid" style="width: 14px; height: 14px;"></i>
+                </button>
+                <button class="btn-icon btn-icon-sm" id="btn-crop-center" title="Center Selection" type="button">
+                  <i data-lucide="crosshair" style="width: 14px; height: 14px;"></i>
+                </button>
+                <button class="btn-icon btn-icon-sm" id="btn-crop-fit" title="Fit View to Screen" type="button">
+                  <i data-lucide="maximize" style="width: 14px; height: 14px;"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="advanced-ctrl-col">
+              <label>History:</label>
+              <div style="display: flex; gap: 4px;">
+                <button class="btn-icon btn-icon-sm" id="btn-crop-undo" title="Undo" disabled type="button">
+                  <i data-lucide="undo-2" style="width: 14px; height: 14px;"></i>
+                </button>
+                <button class="btn-icon btn-icon-sm" id="btn-crop-redo" title="Redo" disabled type="button">
+                  <i data-lucide="redo-2" style="width: 14px; height: 14px;"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="advanced-ctrl-col" style="display: none;">
+              <button id="btn-mode-auto"></button>
+              <button id="btn-mode-manual"></button>
+            </div>
+          </div>
+        </details>
+
+        <div class="crop-footer">
+          <button class="btn btn-secondary btn-step-back" id="btn-crop-back">
+            <i data-lucide="arrow-left" style="width: 16px; height: 16px;"></i>
+            <span>Back</span>
+          </button>
+
+          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <button class="btn btn-secondary" id="btn-crop-auto" title="Automatically re-detect card boundaries and remove white margins">
+              <i data-lucide="sparkles" style="width: 16px; height: 16px; color: var(--color-primary-blue);"></i>
+              <span>Auto Fix</span>
+            </button>
+            <button class="btn btn-secondary" id="btn-crop-reset" title="Reset selection to default centered bounds">
+              <i data-lucide="refresh-ccw" style="width: 16px; height: 16px;"></i>
+              <span>Reset</span>
+            </button>
+            <button class="btn btn-primary" id="btn-crop-apply">
+              <i data-lucide="check" style="width: 18px; height: 18px;"></i>
+              <span>Confirm Crop</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="step-panel" data-step="4" style="display: none;">
+      <div class="section-header" style="margin-bottom: 20px;">
+        <h2 class="section-title">PVC Card Front & Back Print Studio</h2>
+        <p class="section-desc">Standard CR80 / ID-1 layout (85.60 × 53.98 mm), precision physical calibration, separate Front & Back exports, and PVC printing.</p>
+      </div>
+
+      <div class="pvc-studio-layout">
+
+        <div class="pvc-studio-canvas-card">
+
+          <div class="pvc-studio-toolbar no-print">
+
+            <div class="pvc-view-toggle-group">
+              <button class="pvc-view-btn active" id="btn-view-both" title="Show Front & Back side-by-side">
+                <i data-lucide="columns" style="width: 14px; height: 14px;"></i>
+                <span>Both Sides</span>
+              </button>
+              <button class="pvc-view-btn" id="btn-view-front" title="Show Front side only">
+                <i data-lucide="square" style="width: 14px; height: 14px;"></i>
+                <span>Front Only</span>
+              </button>
+              <button class="pvc-view-btn" id="btn-view-back" title="Show Back side only">
+                <i data-lucide="square" style="width: 14px; height: 14px;"></i>
+                <span>Back Only</span>
+              </button>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 8px;">
+
+              <button class="btn-icon btn-icon-sm" id="btn-pvc-rotate-front" title="Rotate Front 90° Clockwise">
+                <i data-lucide="rotate-cw" style="width: 15px; height: 15px;"></i>
+              </button>
+              <button class="btn-icon btn-icon-sm" id="btn-pvc-rotate-back" title="Rotate Back 90° Clockwise">
+                <i data-lucide="rotate-ccw" style="width: 15px; height: 15px;"></i>
+              </button>
+
+              <div class="toolbar-divider" style="height: 18px; width: 1px; background: var(--color-border); margin: 0 4px;"></div>
+
+              <button class="btn-icon btn-icon-sm" id="btn-zoom-out" title="Zoom Out">
+                <i data-lucide="zoom-out" style="width: 15px; height: 15px;"></i>
+              </button>
+              <button class="btn-icon btn-icon-sm" id="btn-zoom-fit" title="Reset Zoom">
+                <i data-lucide="maximize-2" style="width: 15px; height: 15px;"></i>
+              </button>
+              <button class="btn-icon btn-icon-sm" id="btn-zoom-in" title="Zoom In">
+                <i data-lucide="zoom-in" style="width: 15px; height: 15px;"></i>
+              </button>
+
+              <div class="toolbar-divider" style="height: 18px; width: 1px; background: var(--color-border); margin: 0 4px;"></div>
+
+              <button class="btn btn-secondary btn-sm" id="btn-edit-crop" title="Return to Crop Editor without re-uploading">
+                <i data-lucide="crop" style="width: 14px; height: 14px;"></i>
+                <span>Edit Crop</span>
+              </button>
+              <button class="btn btn-ghost btn-sm" id="btn-replace-doc" title="Upload a different document">
+                <i data-lucide="file-up" style="width: 14px; height: 14px;"></i>
+                <span>Replace File</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="pvc-studio-viewport" id="studio-viewport">
+            <div class="pvc-cards-stage" id="pvc-cards-stage">
+
+            </div>
+          </div>
+        </div>
+
+        <div class="pvc-studio-settings-card no-print">
+
+          <div class="pvc-settings-section">
+            <div class="pvc-settings-header">
+              <span>Card Format & Dimensions</span>
+              <span class="badge badge-blue">CR80 (ID-1)</span>
+            </div>
+
+            <div class="pvc-settings-row">
+              <span class="pvc-settings-label">Card Preset:</span>
+              <select class="toolbar-select" id="select-card-preset">
+                <option value="cr80" selected>CR80 Standard (85.60 × 53.98 mm)</option>
+                <option value="custom">Custom Dimensions</option>
+              </select>
+            </div>
+
+            <div class="pvc-form-group">
+              <span class="pvc-field-sublabel">Physical Card Dimensions</span>
+              <div class="pvc-dim-inputs-grid">
+                <div class="input-with-unit">
+                  <span class="input-prefix">W:</span>
+                  <input type="number" id="input-card-width" value="85.60" step="0.1" />
+                  <span class="input-unit">mm</span>
+                </div>
+                <div class="input-with-unit">
+                  <span class="input-prefix">H:</span>
+                  <input type="number" id="input-card-height" value="53.98" step="0.1" />
+                  <span class="input-unit">mm</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="pvc-form-group">
+              <span class="pvc-field-sublabel">Orientation</span>
+              <div class="btn-group-toggle">
+                <button class="btn-toggle-option active" id="btn-ori-landscape">
+                  <i data-lucide="layout" style="width: 13px; height: 13px;"></i>
+                  <span>Landscape</span>
+                </button>
+                <button class="btn-toggle-option" id="btn-ori-portrait">
+                  <i data-lucide="smartphone" style="width: 13px; height: 13px;"></i>
+                  <span>Portrait</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="pvc-settings-section">
+            <div class="pvc-settings-header">
+              <span>Print Mode & Duplex</span>
+            </div>
+            <div class="pvc-settings-row">
+              <span class="pvc-settings-label">Print Mode:</span>
+              <select class="toolbar-select" id="select-pvc-print-mode">
+                <option value="both" selected>Both Sides (Duplex CR80)</option>
+                <option value="front">Front Side Only</option>
+                <option value="back">Back Side Only</option>
+              </select>
+            </div>
+            <div class="pvc-settings-row">
+              <span class="pvc-settings-label">Duplex Flip:</span>
+              <select class="toolbar-select" id="select-pvc-duplex-edge">
+                <option value="long" selected>Flip on Long Edge</option>
+                <option value="short">Flip on Short Edge</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="pvc-settings-section">
+            <div class="pvc-settings-header">
+              <span>Feeder Calibration (Offset)</span>
+              <span class="pvc-dim-badge" title="Compensates for printer ribbon drift">±5 mm</span>
+            </div>
+            <div class="pvc-form-group">
+              <span class="pvc-field-sublabel">Ribbon Edge Shift</span>
+              <div class="pvc-dim-inputs-grid">
+                <div class="input-with-unit">
+                  <span class="input-prefix">X:</span>
+                  <input type="number" id="input-offset-x" value="0.0" min="-5.0" max="5.0" step="0.1" />
+                  <span class="input-unit">mm</span>
+                </div>
+                <div class="input-with-unit">
+                  <span class="input-prefix">Y:</span>
+                  <input type="number" id="input-offset-y" value="0.0" min="-5.0" max="5.0" step="0.1" />
+                  <span class="input-unit">mm</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="pvc-hardware-notice">
+            <i data-lucide="alert-triangle" class="pvc-hardware-icon" style="width: 18px; height: 18px;"></i>
+            <div>
+              <strong>PVC Printer Hardware Requirement:</strong>
+              <div style="font-size: 0.75rem; margin-top: 3px; opacity: 0.95;">
+                Direct PVC printing requires a dedicated card printer (e.g., Zebra, Evolis, Fargo, Magicard) or an inkjet printer with an official PVC card tray adapter (e.g., Epson L805 or Canon PVC tray).
+              </div>
+            </div>
+          </div>
+
+          <div class="pvc-download-actions">
+
+            <button class="btn btn-primary" id="btn-download-both-pdf" style="width: 100%; height: 46px; font-weight: 600;">
+              <i data-lucide="layers" style="width: 18px; height: 18px;"></i>
+              <span>Download Both Sides PDF (2-Page CR80)</span>
+            </button>
+
+            <button class="btn btn-secondary btn-a4-download" id="btn-download-a4-pdf" style="width: 100%; font-weight: 600;">
+              <div class="btn-a4-title">
+                <i data-lucide="file-text" style="width: 16px; height: 16px;"></i>
+                <span>A4 Two-Side PDF</span>
+              </div>
+              <span class="btn-a4-sub">Front + Back on one A4 page</span>
+            </button>
+
+            <div class="pvc-download-secondary-grid">
+              <button class="btn btn-secondary btn-sm" id="btn-download-front-pdf">
+                <i data-lucide="file-down" style="width: 14px; height: 14px;"></i>
+                <span>Front PDF</span>
+              </button>
+              <button class="btn btn-secondary btn-sm" id="btn-download-back-pdf">
+                <i data-lucide="file-down" style="width: 14px; height: 14px;"></i>
+                <span>Back PDF</span>
+              </button>
+            </div>
+
+            <div class="pvc-download-secondary-grid">
+              <button class="btn btn-ghost btn-sm" id="btn-download-front-png" title="Download 300 DPI Lossless PNG">
+                <i data-lucide="image" style="width: 14px; height: 14px;"></i>
+                <span>Front PNG</span>
+              </button>
+              <button class="btn btn-ghost btn-sm" id="btn-download-back-png" title="Download 300 DPI Lossless PNG">
+                <i data-lucide="image" style="width: 14px; height: 14px;"></i>
+                <span>Back PNG</span>
+              </button>
+            </div>
+
+            <button class="btn btn-secondary" id="btn-print-now" style="width: 100%; height: 44px; margin-top: 2px;">
+              <i data-lucide="printer" style="width: 18px; height: 18px;"></i>
+              <span>Print Now (CR80 Direct)</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top: 24px; display: flex; gap: 12px; align-items: center;" class="no-print">
+        <button class="btn btn-secondary btn-step-back" id="btn-back-to-crop">
+          <i data-lucide="arrow-left" style="width: 16px; height: 16px;"></i>
+          <span>Back to Crop Editor</span>
+        </button>
+        <button class="btn btn-ghost" id="btn-replace-doc-bottom">
+          <i data-lucide="file-up" style="width: 16px; height: 16px;"></i>
+          <span>Replace Document</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="modal-overlay" id="modal-privacy">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 style="display: flex; align-items: center; gap: 8px;">
+          <i data-lucide="shield-check" style="color: var(--color-success); width: 22px; height: 22px;"></i>
+          <span>Privacy & Security Notice</span>
+        </h3>
+        <div class="modal-close-btn" id="btn-close-privacy">
+          <i data-lucide="x" style="width: 20px; height: 20px;"></i>
+        </div>
+      </div>
+      <div class="modal-body">
+        <p style="margin-bottom: 14px;">
+          CARDCRAFT is designed from the ground up as a <strong>Zero-Knowledge Client-Side Application</strong>:
+        </p>
+        <ul style="padding-left: 20px; display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px;">
+          <li><strong>No Server Uploads:</strong> Files remain on your computer. All PDF rendering and card extraction happens using browser-side Web Workers and Canvas.</li>
+          <li><strong>No Local Persistence:</strong> Your documents are never stored in localStorage, IndexedDB, or server databases.</li>
+          <li><strong>Aadhaar Redaction Support:</strong> We provide built-in masking utilities to obscure your Aadhaar number before generating output.</li>
+          <li><strong>Memory Purge:</strong> Clicking the "Purge" button instantly clears all memory buffers, releases canvas objects, and resets the application.</li>
+        </ul>
+        <p style="font-size: 0.8125rem; color: var(--color-text-muted);">
+          You can inspect our network activity at any time using your browser Developer Tools (F12) to verify zero network requests during document processing.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" onclick="document.getElementById('modal-privacy').classList.remove('open')">
+          I Understand
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal-password">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 style="display: flex; align-items: center; gap: 8px;">
+          <i data-lucide="key-round" style="color: var(--color-primary-blue); width: 22px; height: 22px;"></i>
+          <span>Password-Protected Document</span>
+        </h3>
+        <div class="modal-close-btn" onclick="document.getElementById('modal-password').classList.remove('open')">
+          <i data-lucide="x" style="width: 20px; height: 20px;"></i>
+        </div>
+      </div>
+      <div class="modal-body">
+        <p style="margin-bottom: 12px;">
+          This document is protected with a password. Please enter the password to unlock and render the card:
+        </p>
+        <div style="margin-bottom: 14px;">
+          <input type="password" id="input-pdf-password" placeholder="e.g. VIKR1990 (Aadhaar format)" style="width: 100%; padding: 10px 14px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface-secondary); color: var(--color-text-primary);" />
+        </div>
+        <p style="font-size: 0.75rem; color: var(--color-text-muted);">
+          Tip: For e-Aadhaar, the password is usually the first 4 letters of your name in CAPITAL + your birth year (e.g. RAMA1985).
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="document.getElementById('modal-password').classList.remove('open')">Cancel</button>
+        <button class="btn btn-primary" id="btn-submit-password">Unlock PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="cardcraft-toast-container"></div>
+
+  <div id="pvc-print-stage" aria-hidden="true"></div>
+
+
+        </div>
+
+                <div id="tool-pdf-compressor" class="tool-workspace-container hidden">
           <div id="pc-empty-state" class="empty-drop-state">
             <div id="pc-dropzone" class="tool-dropzone">
               <div class="dropzone-icon-wrap">
@@ -5655,6 +6512,14 @@
   <script src="js/qr-presets-data.js"></script>
   <script src="js/qr-frame-renderer.js"></script>
   <script src="js/qr-generator.js"></script>
+  <script src="vendor/jspdf.umd.min.js"></script>
+  <script src="vendor/lucide.min.js"></script>
+  <script src="js/cardcraft/sample-docs.js"></script>
+  <script src="js/cardcraft/pdf-engine.js"></script>
+  <script src="js/cardcraft/document-detector.js"></script>
+  <script src="js/cardcraft/crop-editor.js"></script>
+  <script src="js/cardcraft/print-engine.js"></script>
+  <script src="js/pvc-card-maker.js"></script>
   <script src="js/tool-guides.js"></script>
   <script src="js/app.js?v=1.0.5"></script>
 </body>

@@ -2,6 +2,15 @@ const App = (() => {
 
   const TOOLS_DATA = [
     {
+      id: 'pvc-card-maker',
+      name: 'PVC Card Maker',
+      category: ['pdf', 'image', 'edit'],
+      desc: 'Extract PAN, Aadhaar and Voter ID cards from PDFs or images, adjust cropping, and prepare print-ready PVC card layouts.',
+      icon: 'credit-card',
+      badge: 'CR80 Studio',
+      accepts: ['.pdf', 'application/pdf', 'image/*']
+    },
+    {
       id: 'pdf-compressor',
       name: 'PDF Compressor',
       category: ['pdf', 'compress'],
@@ -539,6 +548,7 @@ const App = (() => {
     if (window.FilePreviewer) FilePreviewer.init();
     if (window.FileRenamer) FileRenamer.init();
     if (window.BatchProcessor) BatchProcessor.init();
+    if (window.PVCCardMaker) PVCCardMaker.init();
   }
 
   function setupTheme() {
@@ -933,6 +943,7 @@ const App = (() => {
 
     const suggestions = type === 'pdf'
       ? [
+          { id: 'pvc-card-maker', name: 'PVC Card Maker', desc: 'Extract & print PAN, Aadhaar or Voter ID' },
           { id: 'pdf-compressor', name: 'Compress PDF', desc: 'Reduce PDF file size' },
           { id: 'pdf-to-jpg', name: 'Convert to JPG', desc: 'Extract pages as JPG images' },
           { id: 'pdf-to-png', name: 'Convert to PNG', desc: 'Extract pages as PNG images' },
@@ -941,6 +952,7 @@ const App = (() => {
           { id: 'pdf-splitter', name: 'Split PDF', desc: 'Divide PDF by page ranges' }
         ]
       : [
+          { id: 'pvc-card-maker', name: 'PVC Card Maker', desc: 'Extract & print PAN, Aadhaar or Voter ID' },
           { id: 'image-compressor', name: 'Compress Image', desc: 'Reduce image file size with live preview' },
           { id: 'image-resizer', name: 'Resize Image', desc: 'Scale by dimensions or percentage' },
           { id: 'image-converter', name: 'Convert Format', desc: 'Convert between JPG, PNG, WebP' },
@@ -1207,7 +1219,8 @@ const App = (() => {
     () => window.FilePreviewer,
     () => window.FileRenamer,
     () => window.BatchProcessor,
-    () => window.QRCodeGenerator
+    () => window.QRCodeGenerator,
+    () => window.PVCCardMaker
   ];
 
   function resetAllToolStates() {
@@ -1246,7 +1259,7 @@ const App = (() => {
   }
 
   function handleInitialRoute() {
-    const hash = window.location.hash.replace('#', '');
+    const hash = window.location.hash.replace(/^#\/?/, '');
     if (hash && TOOLS_DATA.some(t => t.id === hash)) {
       openTool(hash);
     } else {
@@ -1427,6 +1440,12 @@ const App = (() => {
       handlerModule = window.QRCodeGenerator;
       if (handlerModule && typeof handlerModule.reset === 'function') {
         handlerModule.reset();
+      }
+    } else if (toolId === 'pvc-card-maker') {
+      targetContainerId = 'tool-pvc-card-maker';
+      handlerModule = window.PVCCardMaker;
+      if (handlerModule && typeof handlerModule.open === 'function') {
+        handlerModule.open();
       }
     }
 

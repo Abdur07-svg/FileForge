@@ -458,6 +458,15 @@ const ToolGuides = (() => {
         { label: 'Add Center Logo (Optional)', desc: 'Upload your company or brand logo. High error correction is applied automatically.' },
         { label: 'Download & Export', desc: 'Download as high-res **PNG** or true vector **SVG**, or copy directly to clipboard.' }
       ]
+    },
+    'pvc-card-maker': {
+      title: 'How to use PVC Card Maker',
+      steps: [
+        { label: 'Select Card Type', desc: 'Choose **PAN Card**, **Aadhaar Card**, or **Voter ID (e-EPIC)**.' },
+        { label: 'Upload Document', desc: 'Drop or select your original letter PDF or scanned image copy.' },
+        { label: 'Detect & Adjust Crop', desc: 'Verify the automatically identified card boundary or drag handles to fine-tune.' },
+        { label: 'Print Studio', desc: 'Preview CR80 layout and export **Front PDF**, **Back PDF**, **2-Page CR80 PDF**, **A4 Two-Side PDF**, or **Direct Print**.' }
+      ]
     }
   };
 
