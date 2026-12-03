@@ -609,6 +609,54 @@
           </div>
         </div>
 
+        <div id="tool-view-pdf-viewer" class="mobile-tool-view hidden">
+          <div class="mobile-tool-nav">
+            <button type="button" class="mobile-back-btn" aria-label="Back to Tools">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+            </button>
+            <h2 id="title-pdf-viewer" class="mobile-tool-header-title" style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">PDF Viewer</h2>
+          </div>
+
+          <div class="mobile-upload-box" id="upload-pdf-viewer" tabindex="0" role="button">
+            <div class="upload-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M2 12s3-4 10-4 10 4 10 4-3 4-10 4-10-4-10-4z"/><circle cx="12" cy="12" r="2"/></svg>
+            </div>
+            <div class="upload-title">+ Open PDF Document</div>
+            <div class="upload-sub">View &amp; read normal or password-locked PDFs offline</div>
+            <input type="file" id="input-pdf-viewer" class="mobile-file-input hidden" accept="application/pdf,.pdf">
+          </div>
+
+          <div id="selected-pdf-viewer" class="mobile-file-selected hidden">
+            <div class="mpv-toolbar">
+              <div class="mpv-meta-wrap">
+                <div id="meta-pdf-viewer" class="mpv-meta-text">Loading PDF...</div>
+              </div>
+              <div class="mpv-zoom-controls">
+                <button type="button" id="zoom-out-pdf-viewer" class="btn btn-xs btn-secondary" aria-label="Zoom out">-</button>
+                <span id="zoom-label-pdf-viewer" class="mpv-zoom-label">100%</span>
+                <button type="button" id="zoom-in-pdf-viewer" class="btn btn-xs btn-secondary" aria-label="Zoom in">+</button>
+                <button type="button" id="change-pdf-viewer" class="btn btn-xs btn-secondary">Change</button>
+              </div>
+            </div>
+
+            <div id="stage-pdf-viewer" class="mpv-pages-stage">
+              <div id="pages-pdf-viewer" class="mpv-pages-list"></div>
+            </div>
+
+            <footer id="footer-pdf-viewer" class="mpv-tools-footer" aria-label="PDF Tools">
+              <div class="mpv-footer-heading">PDF Tools</div>
+              <div class="mpv-footer-grid">
+                <button type="button" class="mpv-footer-tool-btn" data-viewer-tool="pdf-compressor">Compress</button>
+                <button type="button" class="mpv-footer-tool-btn" data-viewer-tool="pdf-to-jpg">PDF to JPG</button>
+                <button type="button" class="mpv-footer-tool-btn" data-viewer-tool="pdf-to-png">PDF to PNG</button>
+                <button type="button" class="mpv-footer-tool-btn" data-viewer-tool="pdf-splitter">Split PDF</button>
+                <button type="button" class="mpv-footer-tool-btn" data-viewer-tool="pdf-page-extractor">Extract Pages</button>
+                <button type="button" class="mpv-footer-tool-btn" data-viewer-tool="pdf-merger">Merge PDF</button>
+              </div>
+            </footer>
+          </div>
+        </div>
+
         <div id="tool-view-pdf-compressor" class="mobile-tool-view hidden">
           <div class="mobile-tool-nav">
             <button type="button" class="mobile-back-btn" aria-label="Back to Tools">
@@ -2486,6 +2534,7 @@
           color: '#ff5733',
           count: 16,
           tools: [
+            { id: 'pdf-viewer', name: 'PDF Viewer', desc: 'Open, unlock & read PDF documents', implemented: true },
             { id: 'pdf-compressor', name: 'PDF Compressor', desc: 'Reduce PDF file size', implemented: true },
             { id: 'pdf-merger', name: 'PDF Merger', desc: 'Combine multiple PDFs into one', implemented: true },
             { id: 'pdf-splitter', name: 'PDF Splitter', desc: 'Divide PDF by page ranges', implemented: true },
@@ -2869,6 +2918,18 @@
         if (files.length === 0) return;
         uploadedFileStash = files;
 
+        const isPdf = (f) => ((f.name || '').split('.').pop().toLowerCase() === 'pdf' || (f.type || '').toLowerCase() === 'application/pdf');
+        const isImg = (f) => (['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp', 'svg'].includes((f.name || '').split('.').pop().toLowerCase()) || (f.type || '').toLowerCase().startsWith('image/'));
+        const isZip = (f) => (['zip', 'rar', 'tar', 'gz', '7z'].includes((f.name || '').split('.').pop().toLowerCase()) || (f.type || '').toLowerCase().includes('zip'));
+
+        // Open a single PDF directly in PDF Viewer so users immediately see the document + footer tools
+        if (files.length === 1 && isPdf(firstFile) && window.MobileApp && typeof window.MobileApp.openToolWithFiles === 'function') {
+          closeUploadSheet();
+          recordActivity('pdf-viewer', 'PDF Viewer', firstFile.name || 'document.pdf');
+          window.MobileApp.openToolWithFiles('pdf-viewer', [firstFile]);
+          return;
+        }
+
         const modal = document.getElementById('ff-upload-sheet-modal');
         const titleEl = document.getElementById('ff-upload-sheet-title');
         const metaEl = document.getElementById('ff-upload-sheet-meta');
@@ -2885,10 +2946,6 @@
         titleEl.textContent = fname;
         metaEl.textContent = fsizeStr ? `${fsizeStr} • Select tool to process` : 'Select tool to process';
 
-        const isPdf = (f) => ((f.name || '').split('.').pop().toLowerCase() === 'pdf' || (f.type || '').toLowerCase() === 'application/pdf');
-        const isImg = (f) => (['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp', 'svg'].includes((f.name || '').split('.').pop().toLowerCase()) || (f.type || '').toLowerCase().startsWith('image/'));
-        const isZip = (f) => (['zip', 'rar', 'tar', 'gz', '7z'].includes((f.name || '').split('.').pop().toLowerCase()) || (f.type || '').toLowerCase().includes('zip'));
-
         let suggestedIds = [];
         if (files.length > 1) {
           if (files.every(isPdf)) {
@@ -2899,7 +2956,7 @@
             suggestedIds = ['download-all-zip', 'zip-creator'];
           }
         } else if (isPdf(firstFile)) {
-          suggestedIds = ['pdf-compressor', 'pdf-to-jpg', 'pdf-to-png', 'pdf-splitter', 'pdf-page-extractor', 'pdf-merger'];
+          suggestedIds = ['pdf-viewer', 'pdf-compressor', 'pdf-to-jpg', 'pdf-to-png', 'pdf-splitter', 'pdf-page-extractor', 'pdf-merger'];
         } else if (isImg(firstFile)) {
           suggestedIds = ['image-compressor', 'image-to-pdf', 'image-resizer', 'image-converter', 'jpg-to-png', 'png-to-jpg'];
         } else if (isZip(firstFile)) {
@@ -2974,6 +3031,18 @@
 
       function closeUploadSheet() {
         document.body.classList.remove('modal-open');
+        const isPdf = (f) => ((f.name || '').split('.').pop().toLowerCase() === 'pdf' || (f.type || '').toLowerCase() === 'application/pdf');
+        const isImg = (f) => (['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp', 'svg'].includes((f.name || '').split('.').pop().toLowerCase()) || (f.type || '').toLowerCase().startsWith('image/'));
+        const isZip = (f) => (['zip', 'rar', 'tar', 'gz', '7z'].includes((f.name || '').split('.').pop().toLowerCase()) || (f.type || '').toLowerCase().includes('zip'));
+
+        // Open a single PDF directly in PDF Viewer so users immediately see the document + footer tools
+        if (files.length === 1 && isPdf(firstFile) && window.MobileApp && typeof window.MobileApp.openToolWithFiles === 'function') {
+          closeUploadSheet();
+          recordActivity('pdf-viewer', 'PDF Viewer', firstFile.name || 'document.pdf');
+          window.MobileApp.openToolWithFiles('pdf-viewer', [firstFile]);
+          return;
+        }
+
         const modal = document.getElementById('ff-upload-sheet-modal');
         if (modal) modal.classList.add('hidden');
       }

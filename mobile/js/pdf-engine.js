@@ -278,6 +278,12 @@ const MobilePdfEngine = (() => {
     return thumbnails;
   }
 
+  async function openViewerDocument(file) {
+    if (!window.pdfjsLib) throw new Error('PDF.js library is not loaded');
+    const arrayBuffer = await MobileUtils.readFileAsArrayBuffer(file);
+    return MobileUtils.openPdfJsWithPassword(arrayBuffer, file);
+  }
+
   return {
     compressPdf,
     mergePdfs,
@@ -285,6 +291,7 @@ const MobilePdfEngine = (() => {
     extractPages,
     pdfToImages,
     loadPdfThumbnails,
+    openViewerDocument,
     parsePageRanges
   };
 })();

@@ -272,6 +272,12 @@ def setup_android_source_files():
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="content" android:mimeType="application/pdf" />
                 <data android:scheme="file" android:mimeType="application/pdf" />
+            </intent-filter>
+
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="content" android:mimeType="image/*" />
                 <data android:scheme="file" android:mimeType="image/*" />
                 <data android:scheme="content" android:mimeType="application/zip" />

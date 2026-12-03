@@ -27,6 +27,13 @@ const MobileApp = (() => {
 
   const TOOLS = [
     {
+      id: 'pdf-viewer',
+      name: 'PDF Viewer',
+      category: 'pdf',
+      desc: 'Open, unlock & read PDF documents',
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M2 12s3-4 10-4 10 4 10 4-3 4-10 4-10-4-10-4z"/><circle cx="12" cy="12" r="2"/></svg>'
+    },
+    {
       id: 'image-compressor',
       name: 'Image Compressor',
       category: 'image',
@@ -497,7 +504,7 @@ const MobileApp = (() => {
       return;
     }
     if (ext === 'pdf' || mime === 'application/pdf') {
-      openToolWithFiles('pdf-compressor', [first]);
+      openToolWithFiles('pdf-viewer', [first]);
     } else if (['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp', 'svg'].includes(ext) || mime.startsWith('image/')) {
       openToolWithFiles('image-compressor', [first]);
     } else if (ext === 'zip' || mime === 'application/zip') {
@@ -562,7 +569,14 @@ const MobileApp = (() => {
 
       if (reconstructedFiles.length > 0) {
         MobileUtils.triggerHaptic('light');
-        if (typeof window.FileForgeHandleIncomingFiles === 'function') {
+        const first = reconstructedFiles[0];
+        const isSinglePdf = reconstructedFiles.length === 1 && (
+          ((first.name || '').toLowerCase().endsWith('.pdf')) ||
+          ((first.type || '').toLowerCase() === 'application/pdf')
+        );
+        if (isSinglePdf) {
+          openToolWithFiles('pdf-viewer', reconstructedFiles);
+        } else if (typeof window.FileForgeHandleIncomingFiles === 'function') {
           window.FileForgeHandleIncomingFiles(reconstructedFiles);
         } else {
           fallbackRouteNativeFiles(reconstructedFiles);
@@ -647,6 +661,7 @@ const MobileApp = (() => {
   }
 
   function initToolControllers() {
+    initPdfViewer();
     initImageCompressor();
     initPdfCompressor();
     initImageToPdf();
@@ -815,6 +830,205 @@ const MobileApp = (() => {
     }
 
     registerToolReset('image-compressor', resetImageCompressor);
+  }
+
+  function initPdfViewer() {
+    const input = document.getElementById('input-pdf-viewer');
+    const box = document.getElementById('upload-pdf-viewer');
+    const changeBtn = document.getElementById('change-pdf-viewer');
+    const selectedSec = document.getElementById('selected-pdf-viewer');
+    const titleEl = document.getElementById('title-pdf-viewer');
+    const metaEl = document.getElementById('meta-pdf-viewer');
+    const zoomOutBtn = document.getElementById('zoom-out-pdf-viewer');
+    const zoomInBtn = document.getElementById('zoom-in-pdf-viewer');
+    const zoomLabelEl = document.getElementById('zoom-label-pdf-viewer');
+    const stageEl = document.getElementById('stage-pdf-viewer');
+    const pagesEl = document.getElementById('pages-pdf-viewer');
+    const footerEl = document.getElementById('footer-pdf-viewer');
+
+    let currentFile = null;
+    let activePdfDoc = null;
+    let zoomScale = 1.0;
+    let renderToken = 0;
+    let basePageWidth = 320;
+
+    bindFileTrigger(box, input);
+    bindFileTrigger(changeBtn, input);
+
+    function destroyActivePdf() {
+      renderToken++;
+      if (activePdfDoc) {
+        try { activePdfDoc.destroy(); } catch (e) {}
+        activePdfDoc = null;
+      }
+    }
+
+    function applyZoomToRenderedCards() {
+      if (zoomLabelEl) zoomLabelEl.textContent = `${Math.round(zoomScale * 100)}%`;
+      if (!pagesEl) return;
+      const targetWidth = Math.round(basePageWidth * zoomScale);
+      pagesEl.querySelectorAll('.mpv-page-card').forEach(card => {
+        card.style.width = `${targetWidth}px`;
+      });
+    }
+
+    async function renderPages() {
+      if (!activePdfDoc || !pagesEl) return;
+      const token = ++renderToken;
+      const total = activePdfDoc.numPages;
+      const availWidth = stageEl && stageEl.clientWidth ? Math.max(250, stageEl.clientWidth - 22) : 320;
+      basePageWidth = availWidth;
+
+      pagesEl.innerHTML = '';
+      const canvases = [];
+      for (let p = 1; p <= total; p++) {
+        const card = document.createElement('div');
+        card.className = 'mpv-page-card';
+        card.style.width = `${Math.round(basePageWidth * zoomScale)}px`;
+
+        const canvas = document.createElement('canvas');
+        canvas.className = 'mpv-page-canvas';
+        const footer = document.createElement('div');
+        footer.className = 'mpv-page-footer';
+        footer.textContent = `Page ${p} of ${total}`;
+
+        card.appendChild(canvas);
+        card.appendChild(footer);
+        pagesEl.appendChild(card);
+        canvases.push(canvas);
+      }
+
+      const dpr = Math.min((window.devicePixelRatio || 1.5), 2.5);
+      for (let p = 1; p <= total; p++) {
+        if (token !== renderToken || !activePdfDoc) return;
+        try {
+          const page = await activePdfDoc.getPage(p);
+          if (token !== renderToken || !activePdfDoc) return;
+          const unscaledViewport = page.getViewport({ scale: 1.0 });
+          const renderScale = (basePageWidth / Math.max(1, unscaledViewport.width)) * Math.max(zoomScale, 1.5) * dpr;
+          const viewport = page.getViewport({ scale: renderScale });
+
+          const canvas = canvases[p - 1];
+          if (!canvas) continue;
+          canvas.width = Math.max(1, Math.floor(viewport.width));
+          canvas.height = Math.max(1, Math.floor(viewport.height));
+
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          await page.render({ canvasContext: ctx, viewport }).promise;
+          await new Promise(r => setTimeout(r, 0));
+        } catch (err) {
+          console.error(`Failed to render viewer page ${p}:`, err);
+        }
+      }
+    }
+
+    async function loadViewerFile(file) {
+      if (!file) return;
+      destroyActivePdf();
+      currentFile = file;
+      zoomScale = 1.0;
+
+      if (titleEl) titleEl.textContent = file.name || 'PDF Viewer';
+      if (box) box.classList.add('hidden');
+      if (selectedSec) selectedSec.classList.remove('hidden');
+      if (metaEl) metaEl.textContent = `Opening • ${MobileUtils.formatBytes(file.size)}`;
+      if (zoomLabelEl) zoomLabelEl.textContent = '100%';
+      if (pagesEl) pagesEl.innerHTML = '<div class="mobile-loading">Opening PDF pages...</div>';
+
+      const loadToken = renderToken;
+      try {
+        const doc = await MobilePdfEngine.openViewerDocument(file);
+        if (loadToken !== renderToken) {
+          try { doc.destroy(); } catch (e) {}
+          return;
+        }
+        activePdfDoc = doc;
+        if (metaEl) {
+          metaEl.textContent = `${doc.numPages} page${doc.numPages === 1 ? '' : 's'} • ${MobileUtils.formatBytes(file.size)}`;
+        }
+        await renderPages();
+      } catch (err) {
+        if (MobileUtils.isPasswordCancelledError && MobileUtils.isPasswordCancelledError(err)) {
+          if (metaEl) metaEl.textContent = `Locked PDF • ${MobileUtils.formatBytes(file.size)}`;
+          if (pagesEl) {
+            pagesEl.innerHTML = `
+              <div class="mpv-locked-card">
+                <div style="font-size:1.8rem;">🔒</div>
+                <div style="font-weight:800; color:var(--text-primary); font-size:0.98rem;">Password Protected PDF</div>
+                <div style="font-size:0.82rem; color:var(--text-secondary);">Enter the password to unlock and read this PDF on your device.</div>
+                <button type="button" id="btn-unlock-pdf-viewer" class="btn btn-primary">Unlock &amp; View PDF</button>
+              </div>`;
+            const unlockBtn = document.getElementById('btn-unlock-pdf-viewer');
+            if (unlockBtn) {
+              unlockBtn.addEventListener('click', () => loadViewerFile(currentFile));
+            }
+          }
+        } else {
+          if (metaEl) metaEl.textContent = 'Could not open PDF';
+          if (pagesEl) {
+            pagesEl.innerHTML = `<div class="mobile-error">${(err && err.message) ? err.message : 'Unable to open this PDF file.'}</div>`;
+          }
+          MobileUtils.showToast((err && err.message) ? err.message : 'Unable to open PDF', 'error');
+        }
+      }
+    }
+
+    if (input) {
+      input.addEventListener('change', () => {
+        if (input.files && input.files[0]) {
+          MobileUtils.triggerHaptic('light');
+          loadViewerFile(input.files[0]);
+        }
+      });
+    }
+
+    if (zoomOutBtn) {
+      zoomOutBtn.addEventListener('click', () => {
+        if (!activePdfDoc) return;
+        MobileUtils.triggerHaptic('light');
+        zoomScale = Math.max(0.75, Math.round((zoomScale - 0.25) * 100) / 100);
+        applyZoomToRenderedCards();
+      });
+    }
+
+    if (zoomInBtn) {
+      zoomInBtn.addEventListener('click', () => {
+        if (!activePdfDoc) return;
+        MobileUtils.triggerHaptic('light');
+        zoomScale = Math.min(2.5, Math.round((zoomScale + 0.25) * 100) / 100);
+        applyZoomToRenderedCards();
+      });
+    }
+
+    if (footerEl) {
+      footerEl.querySelectorAll('[data-viewer-tool]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (!currentFile) return;
+          const targetToolId = btn.getAttribute('data-viewer-tool');
+          if (!targetToolId) return;
+          MobileUtils.triggerHaptic('light');
+          openToolWithFiles(targetToolId, [currentFile]);
+        });
+      });
+    }
+
+    function resetPdfViewer() {
+      destroyActivePdf();
+      currentFile = null;
+      zoomScale = 1.0;
+      if (input) input.value = '';
+      if (titleEl) titleEl.textContent = 'PDF Viewer';
+      if (metaEl) metaEl.textContent = 'Loading PDF...';
+      if (zoomLabelEl) zoomLabelEl.textContent = '100%';
+      if (pagesEl) pagesEl.innerHTML = '';
+      if (box) box.classList.remove('hidden');
+      if (selectedSec) selectedSec.classList.add('hidden');
+    }
+
+    registerToolReset('pdf-viewer', resetPdfViewer);
   }
 
   function initPdfCompressor() {
