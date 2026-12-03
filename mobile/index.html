@@ -2534,7 +2534,6 @@
           color: '#ff5733',
           count: 16,
           tools: [
-            { id: 'pdf-viewer', name: 'PDF Viewer', desc: 'Open, unlock & read PDF documents', implemented: true },
             { id: 'pdf-compressor', name: 'PDF Compressor', desc: 'Reduce PDF file size', implemented: true },
             { id: 'pdf-merger', name: 'PDF Merger', desc: 'Combine multiple PDFs into one', implemented: true },
             { id: 'pdf-splitter', name: 'PDF Splitter', desc: 'Divide PDF by page ranges', implemented: true },
@@ -2912,20 +2911,20 @@
       }
 
       function handleUniversalUpload(fileOrFiles) {
-        const files = (fileOrFiles instanceof FileList || Array.isArray(fileOrFiles))
+        const files = ((typeof FileList !== 'undefined' && fileOrFiles instanceof FileList) || Array.isArray(fileOrFiles))
           ? Array.from(fileOrFiles).filter(Boolean)
           : (fileOrFiles ? [fileOrFiles] : []);
         if (files.length === 0) return;
         uploadedFileStash = files;
+        const firstFile = files[0];
 
         const isPdf = (f) => ((f.name || '').split('.').pop().toLowerCase() === 'pdf' || (f.type || '').toLowerCase() === 'application/pdf');
         const isImg = (f) => (['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp', 'svg'].includes((f.name || '').split('.').pop().toLowerCase()) || (f.type || '').toLowerCase().startsWith('image/'));
         const isZip = (f) => (['zip', 'rar', 'tar', 'gz', '7z'].includes((f.name || '').split('.').pop().toLowerCase()) || (f.type || '').toLowerCase().includes('zip'));
 
-        // Open a single PDF directly in PDF Viewer so users immediately see the document + footer tools
+        // Open a single PDF directly in the reader screen so users immediately see the document + footer tools
         if (files.length === 1 && isPdf(firstFile) && window.MobileApp && typeof window.MobileApp.openToolWithFiles === 'function') {
           closeUploadSheet();
-          recordActivity('pdf-viewer', 'PDF Viewer', firstFile.name || 'document.pdf');
           window.MobileApp.openToolWithFiles('pdf-viewer', [firstFile]);
           return;
         }
@@ -2938,7 +2937,6 @@
         if (!modal || !titleEl || !metaEl || !listEl) return;
         document.body.classList.add('modal-open');
 
-        const firstFile = files[0];
         const fname = files.length === 1 ? (firstFile.name || 'file') : `${files.length} files selected`;
         const totalSize = files.reduce((sum, f) => sum + (f.size || 0), 0);
         const fsizeStr = totalSize ? (totalSize > 1048576 ? (totalSize / 1048576).toFixed(1) + ' MB' : Math.round(totalSize / 1024) + ' KB') : '';
@@ -2956,7 +2954,7 @@
             suggestedIds = ['download-all-zip', 'zip-creator'];
           }
         } else if (isPdf(firstFile)) {
-          suggestedIds = ['pdf-viewer', 'pdf-compressor', 'pdf-to-jpg', 'pdf-to-png', 'pdf-splitter', 'pdf-page-extractor', 'pdf-merger'];
+          suggestedIds = ['pdf-compressor', 'pdf-to-jpg', 'pdf-to-png', 'pdf-splitter', 'pdf-page-extractor', 'pdf-merger'];
         } else if (isImg(firstFile)) {
           suggestedIds = ['image-compressor', 'image-to-pdf', 'image-resizer', 'image-converter', 'jpg-to-png', 'png-to-jpg'];
         } else if (isZip(firstFile)) {
@@ -3011,7 +3009,7 @@
       window.FileForgeHandleIncomingFiles = handleUniversalUpload;
 
       function stageFileInTool(toolId, fileOrFiles) {
-        const files = (fileOrFiles instanceof FileList || Array.isArray(fileOrFiles))
+        const files = ((typeof FileList !== 'undefined' && fileOrFiles instanceof FileList) || Array.isArray(fileOrFiles))
           ? Array.from(fileOrFiles).filter(Boolean)
           : (fileOrFiles ? [fileOrFiles] : []);
         if (files.length === 0) return;
@@ -3031,18 +3029,6 @@
 
       function closeUploadSheet() {
         document.body.classList.remove('modal-open');
-        const isPdf = (f) => ((f.name || '').split('.').pop().toLowerCase() === 'pdf' || (f.type || '').toLowerCase() === 'application/pdf');
-        const isImg = (f) => (['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp', 'svg'].includes((f.name || '').split('.').pop().toLowerCase()) || (f.type || '').toLowerCase().startsWith('image/'));
-        const isZip = (f) => (['zip', 'rar', 'tar', 'gz', '7z'].includes((f.name || '').split('.').pop().toLowerCase()) || (f.type || '').toLowerCase().includes('zip'));
-
-        // Open a single PDF directly in PDF Viewer so users immediately see the document + footer tools
-        if (files.length === 1 && isPdf(firstFile) && window.MobileApp && typeof window.MobileApp.openToolWithFiles === 'function') {
-          closeUploadSheet();
-          recordActivity('pdf-viewer', 'PDF Viewer', firstFile.name || 'document.pdf');
-          window.MobileApp.openToolWithFiles('pdf-viewer', [firstFile]);
-          return;
-        }
-
         const modal = document.getElementById('ff-upload-sheet-modal');
         if (modal) modal.classList.add('hidden');
       }

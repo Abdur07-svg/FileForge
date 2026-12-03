@@ -3587,16 +3587,45 @@ body.in-subview #mobile-top-header,
 }
 
 /* Mobile PDF Viewer */
+#tool-view-pdf-viewer:not(.hidden) {
+  position: fixed;
+  inset: 0;
+  max-width: 600px;
+  margin: 0 auto;
+  height: 100vh;
+  height: 100dvh;
+  padding: 62px 12px 10px;
+  background: var(--bg-primary);
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+#tool-view-pdf-viewer #upload-pdf-viewer:not(.hidden) {
+  margin: auto 0;
+}
+
+#tool-view-pdf-viewer #selected-pdf-viewer:not(.hidden) {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  gap: 8px;
+}
+
 .mpv-toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 10px 12px;
+  padding: 8px 12px;
   background: var(--bg-surface);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
-  margin-bottom: 10px;
+  flex-shrink: 0;
 }
 
 .mpv-meta-wrap {
@@ -3630,37 +3659,38 @@ body.in-subview #mobile-top-header,
 
 .mpv-pages-stage {
   width: 100%;
-  min-height: 52vh;
-  max-height: calc(100vh - 280px);
+  flex: 1 1 auto;
+  min-height: 0;
   overflow: auto;
   -webkit-overflow-scrolling: touch;
   background: rgba(15, 23, 42, 0.06);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
-  padding: 12px 10px;
+  padding: 10px 8px;
 }
 
 .mpv-tools-footer {
-  margin-top: 12px;
-  padding: 12px;
+  flex-shrink: 0;
+  margin-top: 0;
+  padding: 8px 10px;
   background: var(--bg-surface);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
 }
 
 .mpv-footer-heading {
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--text-muted);
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
 .mpv-footer-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  gap: 6px;
 }
 
 .mpv-footer-tool-btn {
@@ -3668,14 +3698,14 @@ body.in-subview #mobile-top-header,
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 9px 6px;
+  padding: 8px 4px;
   border-radius: var(--radius-sm);
   background: var(--bg-surface-elevated);
   border: 1px solid var(--border-color);
   color: var(--text-primary);
-  font-size: 0.75rem;
+  font-size: 0.73rem;
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.15;
   cursor: pointer;
   transition: border-color 0.15s ease, background-color 0.15s ease;
 }

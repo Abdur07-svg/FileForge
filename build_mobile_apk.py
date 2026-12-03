@@ -284,12 +284,6 @@ def setup_android_source_files():
                 <data android:scheme="file" android:mimeType="application/zip" />
                 <data android:scheme="content" android:mimeType="application/x-zip-compressed" />
                 <data android:scheme="file" android:mimeType="application/x-zip-compressed" />
-                <data android:scheme="content" android:mimeType="application/octet-stream" />
-                <data android:scheme="file" android:mimeType="application/octet-stream" />
-                <data android:scheme="content" android:mimeType="text/*" />
-                <data android:scheme="file" android:mimeType="text/*" />
-                <data android:scheme="content" android:mimeType="*/*" />
-                <data android:scheme="file" android:mimeType="*/*" />
             </intent-filter>
 
             <intent-filter>
@@ -299,7 +293,6 @@ def setup_android_source_files():
                 <data android:mimeType="image/*" />
                 <data android:mimeType="application/zip" />
                 <data android:mimeType="application/x-zip-compressed" />
-                <data android:mimeType="*/*" />
             </intent-filter>
 
             <intent-filter>
@@ -308,7 +301,7 @@ def setup_android_source_files():
                 <data android:mimeType="application/pdf" />
                 <data android:mimeType="image/*" />
                 <data android:mimeType="application/zip" />
-                <data android:mimeType="*/*" />
+                <data android:mimeType="application/x-zip-compressed" />
             </intent-filter>
         </activity>
 

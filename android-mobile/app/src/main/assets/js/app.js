@@ -1,7 +1,9 @@
 const MobileApp = (() => {
 
   let currentToolId = null;
+  let appInitialized = false;
   const toolResets = {};
+  const toolFileOpeners = {};
 
   function isAndroidApp() {
     if (typeof window.AndroidBridge !== 'undefined' && window.AndroidBridge !== null) return true;
@@ -17,6 +19,10 @@ const MobileApp = (() => {
     toolResets[toolId] = resetFn;
   }
 
+  function registerToolOpener(toolId, openerFn) {
+    toolFileOpeners[toolId] = openerFn;
+  }
+
   function resetToolState(toolId) {
     if (toolId && typeof toolResets[toolId] === 'function') {
       try {
@@ -26,13 +32,6 @@ const MobileApp = (() => {
   }
 
   const TOOLS = [
-    {
-      id: 'pdf-viewer',
-      name: 'PDF Viewer',
-      category: 'pdf',
-      desc: 'Open, unlock & read PDF documents',
-      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M2 12s3-4 10-4 10 4 10 4-3 4-10 4-10-4-10-4z"/><circle cx="12" cy="12" r="2"/></svg>'
-    },
     {
       id: 'image-compressor',
       name: 'Image Compressor',
@@ -185,6 +184,7 @@ const MobileApp = (() => {
     initSearchAndFilter();
     initToolControllers();
     initExitModal();
+    appInitialized = true;
 
     handleHashChange();
     setTimeout(handleNativeIncomingFiles, 60);
@@ -366,6 +366,8 @@ const MobileApp = (() => {
       showDocView('mobile-privacy-view');
     } else if (hash === 'terms') {
       showDocView('mobile-terms-view');
+    } else if (hash === 'pdf-viewer') {
+      showToolView('pdf-viewer');
     } else {
       const tool = TOOLS.find(t => t.id === hash);
       if (tool) {
@@ -463,16 +465,24 @@ const MobileApp = (() => {
     showToolView(toolId);
 
     if (files.length > 0) {
-      const input = document.getElementById(`input-${toolId}`);
-      if (input && typeof DataTransfer !== 'undefined') {
+      if (typeof toolFileOpeners[toolId] === 'function') {
         try {
-          const dt = new DataTransfer();
-          const allowMultiple = input.hasAttribute('multiple');
-          (allowMultiple ? files : [files[0]]).forEach(f => dt.items.add(f));
-          input.files = dt.files;
-          input.dispatchEvent(new Event('change', { bubbles: true }));
+          toolFileOpeners[toolId](files);
         } catch (err) {
-          console.error('Failed to stage files into tool:', err);
+          console.error('Failed to open files in tool:', err);
+        }
+      } else {
+        const input = document.getElementById(`input-${toolId}`);
+        if (input && typeof DataTransfer !== 'undefined') {
+          try {
+            const dt = new DataTransfer();
+            const allowMultiple = input.hasAttribute('multiple');
+            (allowMultiple ? files : [files[0]]).forEach(f => dt.items.add(f));
+            input.files = dt.files;
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+          } catch (err) {
+            console.error('Failed to stage files into tool:', err);
+          }
         }
       }
     }
@@ -515,6 +525,10 @@ const MobileApp = (() => {
   }
 
   async function handleNativeIncomingFiles() {
+    if (!appInitialized) {
+      setTimeout(handleNativeIncomingFiles, 50);
+      return;
+    }
     if (readingNativeIncoming) return;
     if (!window.AndroidBridge || typeof window.AndroidBridge.getPendingSharedFilesMeta !== 'function') {
       return;
@@ -1028,6 +1042,12 @@ const MobileApp = (() => {
       if (selectedSec) selectedSec.classList.add('hidden');
     }
 
+    registerToolOpener('pdf-viewer', (files) => {
+      if (files && files[0]) {
+        MobileUtils.triggerHaptic('light');
+        loadViewerFile(files[0]);
+      }
+    });
     registerToolReset('pdf-viewer', resetPdfViewer);
   }
 
@@ -1054,17 +1074,24 @@ const MobileApp = (() => {
     bindFileTrigger(box, input);
     bindFileTrigger(changeBtn, input);
 
+    function loadSelectedFile(file) {
+      if (!file) return;
+      MobileUtils.triggerHaptic('light');
+      currentFile = file;
+      fileNameEl.textContent = currentFile.name;
+      fileSizeEl.textContent = MobileUtils.formatBytes(currentFile.size);
+      box.classList.add('hidden');
+      selectedSec.classList.remove('hidden');
+      resultBox.classList.add('hidden');
+      preflightPdfFile(currentFile);
+    }
+
+    registerToolOpener('pdf-compressor', (files) => files[0] && loadSelectedFile(files[0]));
+
     if (input) {
       input.addEventListener('change', () => {
         if (input.files && input.files[0]) {
-          MobileUtils.triggerHaptic('light');
-          currentFile = input.files[0];
-          fileNameEl.textContent = currentFile.name;
-          fileSizeEl.textContent = MobileUtils.formatBytes(currentFile.size);
-          box.classList.add('hidden');
-          selectedSec.classList.remove('hidden');
-          resultBox.classList.add('hidden');
-          preflightPdfFile(currentFile);
+          loadSelectedFile(input.files[0]);
         }
       });
     }
@@ -2686,17 +2713,24 @@ const MobileApp = (() => {
     bindFileTrigger(box, input);
     bindFileTrigger(changeBtn, input);
 
+    function loadSelectedFile(file) {
+      if (!file) return;
+      MobileUtils.triggerHaptic('light');
+      currentFile = file;
+      fileNameEl.textContent = currentFile.name;
+      fileSizeEl.textContent = MobileUtils.formatBytes(currentFile.size);
+      box.classList.add('hidden');
+      selectedSec.classList.remove('hidden');
+      resultBox.classList.add('hidden');
+      preflightPdfFile(currentFile);
+    }
+
+    registerToolOpener(toolId, (files) => files[0] && loadSelectedFile(files[0]));
+
     if (input) {
       input.addEventListener('change', () => {
         if (input.files && input.files[0]) {
-          MobileUtils.triggerHaptic('light');
-          currentFile = input.files[0];
-          fileNameEl.textContent = currentFile.name;
-          fileSizeEl.textContent = MobileUtils.formatBytes(currentFile.size);
-          box.classList.add('hidden');
-          selectedSec.classList.remove('hidden');
-          resultBox.classList.add('hidden');
-          preflightPdfFile(currentFile);
+          loadSelectedFile(input.files[0]);
         }
       });
     }
@@ -3420,17 +3454,24 @@ const MobileApp = (() => {
       });
     }
 
+    async function addPdfFiles(added) {
+      if (!added || added.length === 0) return;
+      MobileUtils.triggerHaptic('light');
+      added.forEach(f => pdfFiles.push(f));
+      renderList();
+      for (const f of added) {
+        await preflightPdfFile(f);
+      }
+    }
+
+    registerToolOpener('pdf-merger', (files) => addPdfFiles(files));
+
     if (input) {
       input.addEventListener('change', async () => {
         if (input.files && input.files.length > 0) {
-          MobileUtils.triggerHaptic('light');
           const added = Array.from(input.files);
-          added.forEach(f => pdfFiles.push(f));
-          renderList();
           input.value = '';
-          for (const f of added) {
-            await preflightPdfFile(f);
-          }
+          await addPdfFiles(added);
         }
       });
     }
@@ -3508,17 +3549,24 @@ const MobileApp = (() => {
     bindFileTrigger(box, input);
     bindFileTrigger(changeBtn, input);
 
+    function loadSelectedFile(file) {
+      if (!file) return;
+      MobileUtils.triggerHaptic('light');
+      currentFile = file;
+      fileNameEl.textContent = currentFile.name;
+      fileSizeEl.textContent = MobileUtils.formatBytes(currentFile.size);
+      box.classList.add('hidden');
+      selectedSec.classList.remove('hidden');
+      resultBox.classList.add('hidden');
+      preflightPdfFile(currentFile);
+    }
+
+    registerToolOpener('pdf-splitter', (files) => files[0] && loadSelectedFile(files[0]));
+
     if (input) {
       input.addEventListener('change', () => {
         if (input.files && input.files[0]) {
-          MobileUtils.triggerHaptic('light');
-          currentFile = input.files[0];
-          fileNameEl.textContent = currentFile.name;
-          fileSizeEl.textContent = MobileUtils.formatBytes(currentFile.size);
-          box.classList.add('hidden');
-          selectedSec.classList.remove('hidden');
-          resultBox.classList.add('hidden');
-          preflightPdfFile(currentFile);
+          loadSelectedFile(input.files[0]);
         }
       });
     }
@@ -3643,16 +3691,23 @@ const MobileApp = (() => {
       }
     }
 
+    async function loadSelectedFile(file) {
+      if (!file) return;
+      MobileUtils.triggerHaptic('light');
+      currentFile = file;
+      selectedIndices.clear();
+      box.classList.add('hidden');
+      selectedSec.classList.remove('hidden');
+      resultBox.classList.add('hidden');
+      await renderExtractorThumbnails();
+    }
+
+    registerToolOpener('pdf-page-extractor', (files) => files[0] && loadSelectedFile(files[0]));
+
     if (input) {
       input.addEventListener('change', async () => {
         if (input.files && input.files[0]) {
-          MobileUtils.triggerHaptic('light');
-          currentFile = input.files[0];
-          selectedIndices.clear();
-          box.classList.add('hidden');
-          selectedSec.classList.remove('hidden');
-          resultBox.classList.add('hidden');
-          await renderExtractorThumbnails();
+          await loadSelectedFile(input.files[0]);
         }
       });
     }
