@@ -613,10 +613,13 @@ const MobileUtils = (() => {
   }
 
   function readFileAsArrayBuffer(file) {
+    if (file && file._rawBuffer instanceof ArrayBuffer) {
+      return Promise.resolve(file._rawBuffer.slice(0));
+    }
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = () => resolve(reader.result);
-      reader.onerror = () => reject(reader.error);
+      reader.onerror = () => reject(reader.error || new Error('Failed to read file'));
       reader.readAsArrayBuffer(file);
     });
   }

@@ -3586,7 +3586,7 @@ body.in-subview #mobile-top-header,
   font-weight: 700;
 }
 
-/* Mobile PDF Viewer */
+/* Mobile PDF Reader Screen (only for native Android PDF open) */
 #tool-view-pdf-viewer:not(.hidden) {
   position: fixed;
   inset: 0;
@@ -3601,10 +3601,6 @@ body.in-subview #mobile-top-header,
   flex-direction: column;
   overflow: hidden;
   box-sizing: border-box;
-}
-
-#tool-view-pdf-viewer #upload-pdf-viewer:not(.hidden) {
-  margin: auto 0;
 }
 
 #tool-view-pdf-viewer #selected-pdf-viewer:not(.hidden) {

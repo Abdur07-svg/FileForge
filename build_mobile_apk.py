@@ -280,10 +280,6 @@ def setup_android_source_files():
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="content" android:mimeType="image/*" />
                 <data android:scheme="file" android:mimeType="image/*" />
-                <data android:scheme="content" android:mimeType="application/zip" />
-                <data android:scheme="file" android:mimeType="application/zip" />
-                <data android:scheme="content" android:mimeType="application/x-zip-compressed" />
-                <data android:scheme="file" android:mimeType="application/x-zip-compressed" />
             </intent-filter>
 
             <intent-filter>
@@ -291,8 +287,6 @@ def setup_android_source_files():
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="application/pdf" />
                 <data android:mimeType="image/*" />
-                <data android:mimeType="application/zip" />
-                <data android:mimeType="application/x-zip-compressed" />
             </intent-filter>
 
             <intent-filter>
@@ -300,8 +294,6 @@ def setup_android_source_files():
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="application/pdf" />
                 <data android:mimeType="image/*" />
-                <data android:mimeType="application/zip" />
-                <data android:mimeType="application/x-zip-compressed" />
             </intent-filter>
         </activity>
 

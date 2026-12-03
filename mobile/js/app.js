@@ -151,6 +151,7 @@ const MobileApp = (() => {
     triggerEl.addEventListener('click', (e) => {
       if (e.target !== inputEl) {
         MobileUtils.triggerHaptic('light');
+        try { delete inputEl.files; } catch (err) {}
         inputEl.value = '';
         inputEl.click();
       }
@@ -473,12 +474,24 @@ const MobileApp = (() => {
         }
       } else {
         const input = document.getElementById(`input-${toolId}`);
-        if (input && typeof DataTransfer !== 'undefined') {
+        if (input) {
           try {
-            const dt = new DataTransfer();
             const allowMultiple = input.hasAttribute('multiple');
-            (allowMultiple ? files : [files[0]]).forEach(f => dt.items.add(f));
-            input.files = dt.files;
+            const selectedList = allowMultiple ? files : [files[0]];
+            let fileListObj = null;
+            if (typeof DataTransfer !== 'undefined') {
+              const dt = new DataTransfer();
+              selectedList.forEach(f => dt.items.add(f));
+              fileListObj = dt.files;
+              try { input.files = fileListObj; } catch (e) {}
+            }
+            if (!input.files || input.files.length === 0) {
+              const fallbackList = fileListObj || selectedList;
+              Object.defineProperty(input, 'files', {
+                value: fallbackList,
+                configurable: true
+              });
+            }
             input.dispatchEvent(new Event('change', { bubbles: true }));
           } catch (err) {
             console.error('Failed to stage files into tool:', err);
@@ -545,7 +558,8 @@ const MobileApp = (() => {
 
     readingNativeIncoming = true;
     try {
-      const CHUNK_SIZE = 524288;
+      // Keep base64 IPC chunks <= 128 KB raw (~350 KB UTF-16) so Android's 1 MB Binder cap never truncates.
+      const CHUNK_SIZE = 131072;
       const reconstructedFiles = [];
 
       for (const meta of metaList) {
@@ -568,12 +582,22 @@ const MobileApp = (() => {
           if (bytes.length === 0) break;
         }
 
+        const totalBytes = chunks.reduce((sum, c) => sum + c.byteLength, 0);
+        const combined = new Uint8Array(totalBytes);
+        let pos = 0;
+        for (const c of chunks) {
+          combined.set(c, pos);
+          pos += c.byteLength;
+        }
+
         const mime = meta.mimeType && meta.mimeType !== '*/*' ? meta.mimeType : 'application/octet-stream';
-        if (chunks.length > 0) {
-          reconstructedFiles.push(new File(chunks, meta.name || 'shared_file', {
+        if (combined.byteLength > 0) {
+          const fileObj = new File([combined], meta.name || 'shared_file', {
             type: mime,
             lastModified: Date.now()
-          }));
+          });
+          fileObj._rawBuffer = combined.buffer;
+          reconstructedFiles.push(fileObj);
         }
       }
 
@@ -616,6 +640,7 @@ const MobileApp = (() => {
     MobileUtils.resetAllUrls();
 
     document.querySelectorAll('.mobile-file-input').forEach(input => {
+      try { delete input.files; } catch (err) {}
       input.value = '';
     });
 
@@ -934,7 +959,7 @@ const MobileApp = (() => {
           await page.render({ canvasContext: ctx, viewport }).promise;
           await new Promise(r => setTimeout(r, 0));
         } catch (err) {
-          console.error(`Failed to render viewer page ${p}:`, err);
+          console.error(`Failed to render page ${p}:`, err);
         }
       }
     }
@@ -945,7 +970,7 @@ const MobileApp = (() => {
       currentFile = file;
       zoomScale = 1.0;
 
-      if (titleEl) titleEl.textContent = file.name || 'PDF Viewer';
+      if (titleEl) titleEl.textContent = file.name || 'Document.pdf';
       if (box) box.classList.add('hidden');
       if (selectedSec) selectedSec.classList.remove('hidden');
       if (metaEl) metaEl.textContent = `Opening • ${MobileUtils.formatBytes(file.size)}`;
@@ -1034,12 +1059,12 @@ const MobileApp = (() => {
       currentFile = null;
       zoomScale = 1.0;
       if (input) input.value = '';
-      if (titleEl) titleEl.textContent = 'PDF Viewer';
+      if (titleEl) titleEl.textContent = 'Document.pdf';
       if (metaEl) metaEl.textContent = 'Loading PDF...';
       if (zoomLabelEl) zoomLabelEl.textContent = '100%';
       if (pagesEl) pagesEl.innerHTML = '';
-      if (box) box.classList.remove('hidden');
-      if (selectedSec) selectedSec.classList.add('hidden');
+      if (box) box.classList.add('hidden');
+      if (selectedSec) selectedSec.classList.remove('hidden');
     }
 
     registerToolOpener('pdf-viewer', (files) => {
