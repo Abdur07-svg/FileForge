@@ -99,9 +99,11 @@ const PDFGrayscale = (() => {
     showProgress(20, 'Loading PDF document...');
 
     try {
-      const buffer = await Utils.readFileAsArrayBuffer(file);
-      const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(buffer.slice(0)) });
-      const pdf = await loadingTask.promise;
+      const { pdfDoc: pdf, buffer } = await Utils.loadPdfWithPassword(file, {
+        needWritableBuffer: false,
+        needPdfJs: true,
+        onStatus: (msg) => showProgress(20, msg)
+      });
       const pageCount = pdf.numPages;
 
       currentFile = {
@@ -122,8 +124,12 @@ const PDFGrayscale = (() => {
       await renderPageOnePreview();
       Utils.showToast(`Loaded "${file.name}" (${pageCount} pages). Adjust grayscale settings and click Convert!`, 'info');
     } catch (err) {
-      console.error(err);
-      Utils.showToast('Failed to load PDF: ' + err.message, 'error');
+      if (err && err.code === 'PASSWORD_CANCELLED') {
+        Utils.showToast('Password entry cancelled.', 'info');
+      } else {
+        console.error(err);
+        Utils.showToast('Failed to load PDF: ' + err.message, 'error');
+      }
       resetTool();
     } finally {
       Utils.setProcessing(false);

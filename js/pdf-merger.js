@@ -62,18 +62,35 @@ const PDFMerger = (() => {
     showProgress(20, 'Reading PDF files...');
 
     try {
+      let addedCount = 0;
       for (const file of validPdfs) {
-        const buffer = await Utils.readFileAsArrayBuffer(file);
-        const doc = await PDFLib.PDFDocument.load(buffer, { ignoreEncryption: true });
-        const pageCount = doc.getPageCount();
+        try {
+          const { pdfLibDoc, buffer } = await Utils.loadPdfWithPassword(file, {
+            needWritableBuffer: true,
+            needPdfJs: false,
+            onStatus: (msg) => showProgress(35, msg)
+          });
+          const pageCount = pdfLibDoc.getPageCount();
 
-        pdfList.push({
-          file,
-          name: file.name,
-          size: file.size,
-          buffer,
-          pageCount
-        });
+          pdfList.push({
+            file,
+            name: file.name,
+            size: file.size,
+            buffer,
+            pageCount
+          });
+          addedCount++;
+        } catch (fileErr) {
+          if (fileErr && fileErr.code === 'PASSWORD_CANCELLED') {
+            Utils.showToast(`Skipped locked PDF "${file.name}".`, 'info');
+          } else {
+            throw fileErr;
+          }
+        }
+      }
+
+      if (addedCount === 0 && pdfList.length === 0) {
+        return;
       }
 
       dom.emptyState.classList.add('hidden');
@@ -82,7 +99,9 @@ const PDFMerger = (() => {
       dom.mergeBtn.classList.remove('hidden');
 
       renderList();
-      Utils.showToast(`Added ${validPdfs.length} PDF(s). Reorder if needed and click Merge!`, 'success');
+      if (addedCount > 0) {
+        Utils.showToast(`Added ${addedCount} PDF(s). Reorder if needed and click Merge!`, 'success');
+      }
     } catch (err) {
       console.error(err);
       Utils.showToast('Error reading PDF: ' + err.message, 'error');

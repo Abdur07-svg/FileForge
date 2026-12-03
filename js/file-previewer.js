@@ -107,8 +107,10 @@ const FilePreviewer = (() => {
     try {
       if (isPdf) {
         if (window.pdfjsLib) {
-          const arrayBuffer = await Utils.readFileAsArrayBuffer(file);
-          const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+          const { pdfDoc: pdf } = await Utils.loadPdfWithPassword(file, {
+            needWritableBuffer: false,
+            needPdfJs: true
+          });
           pdfDoc = pdf;
           totalPdfPages = pdf.numPages;
           currentPdfPage = 1;
@@ -143,8 +145,13 @@ const FilePreviewer = (() => {
       }
       Utils.showToast(`Previewing "${safeName}"`, 'success');
     } catch (err) {
-      console.error(err);
-      Utils.showToast('Failed to preview file: ' + (err.message || 'Corrupted or unsupported format'), 'error');
+      if (err && err.code === 'PASSWORD_CANCELLED') {
+        Utils.showToast('Password entry cancelled.', 'info');
+        resetTool();
+      } else {
+        console.error(err);
+        Utils.showToast('Failed to preview file: ' + (err.message || 'Corrupted or unsupported format'), 'error');
+      }
     } finally {
       Utils.setProcessing(false);
     }

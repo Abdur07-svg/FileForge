@@ -69,9 +69,11 @@ const PDFRotator = (() => {
     showProgress(15, 'Loading PDF document...');
 
     try {
-      const buffer = await Utils.readFileAsArrayBuffer(file);
-      const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(buffer.slice(0)) });
-      const pdf = await loadingTask.promise;
+      const { pdfDoc: pdf, buffer } = await Utils.loadPdfWithPassword(file, {
+        needWritableBuffer: true,
+        needPdfJs: true,
+        onStatus: (msg) => showProgress(18, msg)
+      });
       const pageCount = pdf.numPages;
 
       currentFile = {
@@ -101,8 +103,12 @@ const PDFRotator = (() => {
       await renderThumbnails();
       Utils.showToast(`Loaded "${file.name}" (${pageCount} pages). Rotate individual pages or all pages.`, 'info');
     } catch (err) {
-      console.error(err);
-      Utils.showToast('Failed to load PDF: ' + (err.message || 'Corrupted file'), 'error');
+      if (err && err.code === 'PASSWORD_CANCELLED') {
+        Utils.showToast('Password entry cancelled.', 'info');
+      } else {
+        console.error(err);
+        Utils.showToast('Failed to load PDF: ' + (err.message || 'Corrupted file'), 'error');
+      }
       resetTool();
     } finally {
       Utils.setProcessing(false);

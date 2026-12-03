@@ -480,16 +480,78 @@ const App = (() => {
     }
   ];
 
+  const SEARCH_ALIASES = {
+    'pvc-card-maker': 'pan epan aadhaar voter epic cr80 id card pvc print studio crop',
+    'pdf-compressor': 'reduce shrink pdf size smaller document kb mb',
+    'image-compressor': 'reduce shrink photo image size kb quality web',
+    'pdf-to-jpg': 'export render pdf pages jpeg photos',
+    'pdf-to-png': 'export render pdf pages lossless png',
+    'jpg-to-png': 'convert jpeg photo png',
+    'png-to-jpg': 'convert png photo jpeg background',
+    'jpg-to-pdf': 'photos images compile pdf',
+    'png-to-pdf': 'screenshots graphics compile pdf',
+    'image-resizer': 'dimensions width height pixels scale aspect ratio',
+    'image-converter': 'format webp jpg png gif bmp',
+    'pdf-extractor': 'extract select keep specific pages',
+    'pdf-merger': 'combine join bind append pdfs',
+    'pdf-splitter': 'divide separate cut pages ranges',
+    'pdf-rotate': 'turn orientation 90 180 270 portrait landscape',
+    'pdf-delete-pages': 'remove drop erase pages',
+    'pdf-reorder-pages': 'sort rearrange move order pages',
+    'pdf-watermark': 'stamp logo text confidential',
+    'pdf-page-number': 'footer header numbering pagination',
+    'pdf-protect': 'password lock encrypt security',
+    'pdf-metadata-editor': 'author title subject keywords strip tags',
+    'pdf-to-text': 'extract copy plain txt words',
+    'pdf-crop': 'trim margins bounding box',
+    'pdf-grayscale': 'black and white monochrome ink saver',
+    'image-cropper': 'trim cut aspect ratio 1:1 16:9',
+    'image-rotate': 'turn angle straighten',
+    'image-flip': 'mirror horizontal vertical',
+    'image-watermark': 'stamp brand text overlay',
+    'image-metadata-remover': 'strip exif gps location camera privacy',
+    'image-grayscale': 'black white monochrome contrast',
+    'image-to-base64': 'data uri html css encode',
+    'base64-to-image': 'decode string data uri',
+    'image-color-picker': 'eyedropper hex rgb hsl loupe palette',
+    'image-preview-tool': 'zoom pan inspect dimensions',
+    'zip-creator': 'compress archive bundle folder',
+    'zip-extractor': 'unzip unpack extract archive',
+    'file-analyzer': 'sha256 hash checksum mime bytes size',
+    'file-previewer': 'inspect view json code pdf text',
+    'file-renamer': 'bulk rename prefix suffix replace numbering',
+    'batch-processor': 'multiple bulk convert compress zip',
+    'download-all-zip': 'bundle package zip',
+    'qr-generator': 'qrcode barcode url svg png',
+    'image-to-pdf': 'photos signature crop editor a4 id card'
+  };
+
+  const CATEGORY_LABELS = {
+    all: 'All',
+    pdf: 'PDF',
+    image: 'Images',
+    file: 'Files',
+    compress: 'Compress',
+    convert: 'Convert',
+    edit: 'Edit & Organize',
+    security: 'Privacy'
+  };
+
   let activeToolId = null;
   let activeFilter = 'all';
+  let activeCapability = '';
   let currentPage = 1;
-  const ITEMS_PER_PAGE = 8;
+  let showAllTools = false;
+  const ITEMS_PER_PAGE = 12;
 
   function init() {
     setupTheme();
     setupToolModules();
     setupNavigation();
+    updateDynamicFilterCounts();
     setupSearchAndFilters();
+    setupCommandPalette();
+    setupFeaturedTools();
     setupUniversalDropzone();
     setupModals();
     handleInitialRoute();
@@ -497,17 +559,12 @@ const App = (() => {
     window.addEventListener('hashchange', handleInitialRoute);
 
     window.addEventListener('keydown', (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        const searchInput = document.getElementById('tool-search');
-        if (searchInput) {
-          searchInput.focus();
-          searchInput.select();
-        }
+        openCommandPalette();
       } else if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
         e.preventDefault();
-        const searchInput = document.getElementById('tool-search');
-        if (searchInput) searchInput.focus();
+        openCommandPalette();
       }
     });
   }
@@ -703,8 +760,198 @@ const App = (() => {
     }
   }
 
+  function updateDynamicFilterCounts() {
+    const counts = { all: TOOLS_DATA.length };
+    TOOLS_DATA.forEach(t => {
+      t.category.forEach(c => {
+        counts[c] = (counts[c] || 0) + 1;
+      });
+    });
+
+    document.querySelectorAll('.filter-pill').forEach(pill => {
+      const cat = pill.dataset.filter;
+      if (cat && CATEGORY_LABELS[cat]) {
+        const count = counts[cat] || 0;
+        pill.textContent = CATEGORY_LABELS[cat];
+        pill.setAttribute('aria-label', `${CATEGORY_LABELS[cat]} (${count} tools)`);
+        pill.title = `${CATEGORY_LABELS[cat]} (${count})`;
+      }
+    });
+  }
+
+  function setupFeaturedTools() {
+    document.querySelectorAll('[data-open-tool]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-open-tool');
+        if (id) openTool(id);
+      });
+    });
+  }
+
+  let cpActiveIndex = 0;
+  let cpCurrentMatches = [];
+
+  function openCommandPalette() {
+    const modal = document.getElementById('command-palette-modal');
+    const input = document.getElementById('cp-search-input');
+    if (!modal || !input) {
+      const fallback = document.getElementById('tool-search');
+      if (fallback) { fallback.focus(); fallback.select(); }
+      return;
+    }
+    openModal(modal);
+    input.value = '';
+    renderCommandPaletteResults('');
+    setTimeout(() => {
+      input.focus();
+    }, 30);
+  }
+
+  function closeCommandPalette() {
+    const modal = document.getElementById('command-palette-modal');
+    if (modal) closeModal(modal);
+  }
+
+  function matchesToolQuery(tool, query) {
+    if (!query) return true;
+    const alias = SEARCH_ALIASES[tool.id] || '';
+    const hay = `${tool.name} ${tool.desc} ${tool.category.join(' ')} ${alias}`.toLowerCase();
+    return query.split(/\s+/).every(token => hay.includes(token));
+  }
+
+  function renderCommandPaletteResults(rawQuery) {
+    const list = document.getElementById('cp-results-list');
+    const empty = document.getElementById('cp-empty-state');
+    const countEl = document.getElementById('cp-result-count');
+    const clearBtn = document.getElementById('cp-clear-btn');
+    if (!list) return;
+
+    const query = (rawQuery || '').toLowerCase().trim();
+    if (clearBtn) clearBtn.classList.toggle('hidden', !query);
+
+    const curatedDefaults = ['pvc-card-maker', 'pdf-compressor', 'image-compressor', 'pdf-merger', 'image-to-pdf', 'pdf-splitter', 'image-converter', 'qr-generator'];
+    cpCurrentMatches = query
+      ? TOOLS_DATA.filter(t => matchesToolQuery(t, query))
+      : curatedDefaults.map(id => TOOLS_DATA.find(t => t.id === id)).filter(Boolean);
+
+    cpActiveIndex = 0;
+    list.innerHTML = '';
+
+    if (cpCurrentMatches.length === 0) {
+      if (empty) empty.classList.remove('hidden');
+      if (countEl) countEl.textContent = '0 results';
+      return;
+    }
+
+    if (empty) empty.classList.add('hidden');
+    if (countEl) {
+      countEl.textContent = query
+        ? `${cpCurrentMatches.length} result${cpCurrentMatches.length === 1 ? '' : 's'}`
+        : `Suggested (${TOOLS_DATA.length} total)`;
+    }
+
+    cpCurrentMatches.forEach((tool, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `cp-item ${idx === 0 ? 'active' : ''}`;
+      btn.setAttribute('role', 'option');
+      btn.setAttribute('aria-selected', idx === 0 ? 'true' : 'false');
+      const primaryCat = CATEGORY_LABELS[tool.category[0]] || tool.category[0];
+      btn.innerHTML = `
+        <div class="cp-item-main">
+          <div style="min-width: 0;">
+            <div class="cp-item-title">${Utils.escapeHtml(tool.name)}</div>
+            <div class="cp-item-desc">${Utils.escapeHtml(tool.desc)}</div>
+          </div>
+        </div>
+        <span class="cp-item-badge">${Utils.escapeHtml(primaryCat)}</span>
+      `;
+      btn.addEventListener('click', () => {
+        closeCommandPalette();
+        openTool(tool.id);
+      });
+      btn.addEventListener('mouseenter', () => {
+        cpActiveIndex = idx;
+        updateCommandPaletteHighlight();
+      });
+      list.appendChild(btn);
+    });
+  }
+
+  function updateCommandPaletteHighlight() {
+    const list = document.getElementById('cp-results-list');
+    if (!list) return;
+    const items = list.querySelectorAll('.cp-item');
+    items.forEach((el, idx) => {
+      const isActive = idx === cpActiveIndex;
+      el.classList.toggle('active', isActive);
+      el.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      if (isActive && typeof el.scrollIntoView === 'function') {
+        el.scrollIntoView({ block: 'nearest' });
+      }
+    });
+  }
+
+  function setupCommandPalette() {
+    const mobileTrigger = document.getElementById('mobile-search-trigger');
+    const input = document.getElementById('cp-search-input');
+    const clearBtn = document.getElementById('cp-clear-btn');
+
+    if (mobileTrigger) {
+      mobileTrigger.addEventListener('click', (e) => {
+        e.preventDefault();
+        closeMobileNav();
+        openCommandPalette();
+      });
+    }
+
+    if (clearBtn && input) {
+      clearBtn.addEventListener('click', () => {
+        input.value = '';
+        renderCommandPaletteResults('');
+        input.focus();
+      });
+    }
+
+    if (input) {
+      input.addEventListener('input', (e) => {
+        renderCommandPaletteResults(e.target.value);
+      });
+
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          if (cpCurrentMatches.length > 0) {
+            cpActiveIndex = (cpActiveIndex + 1) % cpCurrentMatches.length;
+            updateCommandPaletteHighlight();
+          }
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          if (cpCurrentMatches.length > 0) {
+            cpActiveIndex = (cpActiveIndex - 1 + cpCurrentMatches.length) % cpCurrentMatches.length;
+            updateCommandPaletteHighlight();
+          }
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          const chosen = cpCurrentMatches[cpActiveIndex];
+          if (chosen) {
+            closeCommandPalette();
+            openTool(chosen.id);
+          }
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          closeCommandPalette();
+        }
+      });
+    }
+  }
+
   function setupSearchAndFilters() {
     const searchInput = document.getElementById('tool-search');
+    const clearBtn = document.getElementById('tool-search-clear');
+    const resetDirBtn = document.getElementById('reset-directory-search-btn');
+    const showAllBtn = document.getElementById('toggle-show-all-btn');
+    const capSelect = document.getElementById('secondary-capability-filter');
     const filterPills = document.querySelectorAll('.filter-pill');
     const prevBtn = document.getElementById('pagination-prev');
     const nextBtn = document.getElementById('pagination-next');
@@ -713,7 +960,53 @@ const App = (() => {
       searchInput.addEventListener('input', (e) => {
         currentPage = 1;
         const query = e.target.value.toLowerCase().trim();
+        if (clearBtn) clearBtn.classList.toggle('hidden', !query);
         filterTools(query, activeFilter, currentPage);
+      });
+    }
+
+    if (clearBtn && searchInput) {
+      clearBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        clearBtn.classList.add('hidden');
+        currentPage = 1;
+        filterTools('', activeFilter, 1);
+        searchInput.focus();
+      });
+    }
+
+    if (capSelect) {
+      capSelect.addEventListener('change', () => {
+        activeCapability = capSelect.value || '';
+        currentPage = 1;
+        const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
+        filterTools(query, activeFilter, 1);
+      });
+    }
+
+    if (resetDirBtn) {
+      resetDirBtn.addEventListener('click', () => {
+        if (searchInput) searchInput.value = '';
+        if (clearBtn) clearBtn.classList.add('hidden');
+        activeCapability = '';
+        if (capSelect) capSelect.value = '';
+        showAllTools = false;
+        if (showAllBtn) {
+          showAllBtn.textContent = 'Show All';
+          showAllBtn.setAttribute('aria-pressed', 'false');
+        }
+        setFilter('all');
+      });
+    }
+
+    if (showAllBtn) {
+      showAllBtn.addEventListener('click', () => {
+        showAllTools = !showAllTools;
+        showAllBtn.textContent = showAllTools ? 'Paginate (12)' : 'Show All';
+        showAllBtn.setAttribute('aria-pressed', showAllTools ? 'true' : 'false');
+        currentPage = 1;
+        const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
+        filterTools(query, activeFilter, 1);
       });
     }
 
@@ -733,6 +1026,14 @@ const App = (() => {
         const toolId = card.dataset.tool;
         closeAllDropdowns();
         openTool(toolId);
+      });
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          const toolId = card.dataset.tool;
+          closeAllDropdowns();
+          openTool(toolId);
+        }
       });
     });
 
@@ -779,6 +1080,16 @@ const App = (() => {
       });
     }
 
+    const activeResetBtn = document.getElementById('active-tool-reset-btn');
+    if (activeResetBtn) {
+      activeResetBtn.addEventListener('click', () => {
+        if (activeToolId) {
+          openTool(activeToolId);
+          if (window.Utils) Utils.showToast('Tool workspace reset', 'info', 2000);
+        }
+      });
+    }
+
     filterTools('', activeFilter, 1);
   }
 
@@ -797,26 +1108,37 @@ const App = (() => {
       if (!tool) return false;
 
       const matchesCategory = category === 'all' || tool.category.includes(category);
-      const matchesQuery = !query ||
-        tool.name.toLowerCase().includes(query) ||
-        tool.desc.toLowerCase().includes(query) ||
-        tool.category.some(c => c.toLowerCase().includes(query));
+      const matchesCapability = !activeCapability || tool.category.includes(activeCapability);
+      const matchesQuery = matchesToolQuery(tool, query);
 
-      return matchesCategory && matchesQuery;
+      return matchesCategory && matchesCapability && matchesQuery;
     });
   }
 
   function setFilter(filter) {
-    activeFilter = filter;
+    const capabilityFilters = new Set(['compress', 'convert', 'edit', 'security']);
+    if (capabilityFilters.has(filter)) {
+      activeFilter = 'all';
+      activeCapability = filter;
+    } else {
+      activeFilter = filter || 'all';
+      activeCapability = '';
+    }
+
     currentPage = 1;
     const filterPills = document.querySelectorAll('.filter-pill');
     filterPills.forEach(pill => {
-      pill.classList.toggle('active', pill.dataset.filter === filter);
+      pill.classList.toggle('active', pill.dataset.filter === activeFilter);
     });
+
+    const capSelect = document.getElementById('secondary-capability-filter');
+    if (capSelect) {
+      capSelect.value = activeCapability;
+    }
 
     const searchInput = document.getElementById('tool-search');
     const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
-    filterTools(query, filter, 1);
+    filterTools(query, activeFilter, 1);
     scrollToToolsGrid();
   }
 
@@ -825,13 +1147,14 @@ const App = (() => {
     const allCards = Array.from(document.querySelectorAll('.tool-card'));
     const matchingCards = getMatchingCards(query, category);
     const totalCount = matchingCards.length;
-    const totalPages = Math.ceil(totalCount / ITEMS_PER_PAGE) || 1;
+    const perPage = showAllTools ? Math.max(totalCount, 1) : ITEMS_PER_PAGE;
+    const totalPages = Math.ceil(totalCount / perPage) || 1;
 
     if (currentPage > totalPages) currentPage = totalPages;
     if (currentPage < 1) currentPage = 1;
 
-    const startIdx = (currentPage - 1) * ITEMS_PER_PAGE;
-    const endIdx = Math.min(startIdx + ITEMS_PER_PAGE, totalCount);
+    const startIdx = (currentPage - 1) * perPage;
+    const endIdx = Math.min(startIdx + perPage, totalCount);
     const visibleSet = new Set(matchingCards.slice(startIdx, endIdx));
 
     allCards.forEach(card => {
@@ -841,6 +1164,19 @@ const App = (() => {
         card.classList.add('hidden');
       }
     });
+
+    const featuredBlock = document.getElementById('featured-tools-block');
+    if (featuredBlock) {
+      const isFiltering = Boolean((query && query.trim()) || (category && category !== 'all') || activeCapability);
+      featuredBlock.classList.toggle('hidden', isFiltering);
+    }
+
+    const countMeta = document.getElementById('directory-count-meta');
+    if (countMeta) {
+      countMeta.textContent = totalCount === TOOLS_DATA.length
+        ? `${totalCount} tools`
+        : `${totalCount} of ${TOOLS_DATA.length} tools`;
+    }
 
     const noResults = document.getElementById('no-tools-found');
     if (noResults) {
@@ -870,59 +1206,376 @@ const App = (() => {
       paginationInfo.textContent = `Showing ${startIdx + 1}–${endIdx} of ${totalCount} tools`;
     }
 
-    if (prevBtn) prevBtn.disabled = (currentPage <= 1);
-    if (nextBtn) nextBtn.disabled = (currentPage >= totalPages);
+    if (prevBtn) prevBtn.disabled = (currentPage <= 1 || showAllTools);
+    if (nextBtn) nextBtn.disabled = (currentPage >= totalPages || showAllTools);
 
     if (numbersContainer) {
       numbersContainer.innerHTML = '';
-      for (let i = 1; i <= totalPages; i++) {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `page-num-btn ${i === currentPage ? 'active' : ''}`;
-        btn.textContent = i;
-        btn.setAttribute('aria-label', `Page ${i}`);
-        btn.addEventListener('click', () => {
-          const searchInput = document.getElementById('tool-search');
-          const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
-          filterTools(query, activeFilter, i);
-          scrollToToolsGrid();
-        });
-        numbersContainer.appendChild(btn);
+      if (!showAllTools && totalPages > 1) {
+        for (let i = 1; i <= totalPages; i++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `page-num-btn ${i === currentPage ? 'active' : ''}`;
+          btn.textContent = i;
+          btn.setAttribute('aria-label', `Page ${i}`);
+          btn.addEventListener('click', () => {
+            const searchInput = document.getElementById('tool-search');
+            const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
+            filterTools(query, activeFilter, i);
+            scrollToToolsGrid();
+          });
+          numbersContainer.appendChild(btn);
+        }
       }
     }
+  }
+
+  let lastUniversalSelection = null;
+  let lastUniversalThumbUrl = null;
+
+  function revokeUniversalThumb() {
+    if (lastUniversalThumbUrl && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
+      try { URL.revokeObjectURL(lastUniversalThumbUrl); } catch (e) {}
+    }
+    lastUniversalThumbUrl = null;
+  }
+
+  function updateQuickDropFilePreview(files, kind) {
+    const fileRow = document.getElementById('quick-drop-file-row');
+    const nameEl = document.getElementById('quick-drop-file-name');
+    const infoEl = document.getElementById('quick-drop-file-info');
+    const thumbImg = document.getElementById('quick-drop-thumb-img');
+    const thumbBadge = document.getElementById('quick-drop-thumb-badge');
+
+    if (!fileRow) return;
+    if (!files || files.length === 0) {
+      revokeUniversalThumb();
+      fileRow.classList.add('hidden');
+      if (thumbImg) {
+        thumbImg.src = '';
+        thumbImg.classList.add('hidden');
+      }
+      if (thumbBadge) thumbBadge.classList.remove('hidden');
+      return;
+    }
+
+    const file = files[0];
+    const totalBytes = files.reduce((acc, f) => acc + (typeof f.size === 'number' ? f.size : 0), 0);
+    const sizeText = totalBytes > 0 && window.Utils && typeof Utils.formatBytes === 'function'
+      ? Utils.formatBytes(totalBytes)
+      : '0 B';
+    const ext = file.name && file.name.includes('.')
+      ? file.name.split('.').pop().toUpperCase()
+      : (kind ? kind.toUpperCase() : 'FILE');
+
+    if (nameEl) {
+      nameEl.textContent = files.length > 1 ? `${file.name} (+${files.length - 1} more)` : file.name;
+    }
+    if (infoEl) {
+      const kindLabel = kind === 'pdf' ? 'PDF' : kind === 'zip' ? 'ZIP' : 'Image';
+      infoEl.textContent = `${kindLabel} • ${sizeText} • ${ext}`;
+    }
+
+    revokeUniversalThumb();
+    if (
+      (kind === 'image' || kind === 'svg') &&
+      thumbImg &&
+      typeof URL !== 'undefined' &&
+      typeof URL.createObjectURL === 'function'
+    ) {
+      try {
+        lastUniversalThumbUrl = URL.createObjectURL(file);
+        thumbImg.src = lastUniversalThumbUrl;
+        thumbImg.classList.remove('hidden');
+        if (thumbBadge) thumbBadge.classList.add('hidden');
+      } catch (e) {
+        if (thumbBadge) {
+          thumbBadge.textContent = ext.slice(0, 4);
+          thumbBadge.classList.remove('hidden');
+        }
+        thumbImg.classList.add('hidden');
+      }
+    } else {
+      if (thumbImg) {
+        thumbImg.src = '';
+        thumbImg.classList.add('hidden');
+      }
+      if (thumbBadge) {
+        thumbBadge.textContent = ext.slice(0, 4);
+        thumbBadge.classList.remove('hidden');
+      }
+    }
+
+    fileRow.classList.remove('hidden');
+  }
+
+  function setQuickDropState(state, message = '') {
+    const zone = document.getElementById('hero-universal-dropzone');
+    const titleEl = document.getElementById('quick-drop-title');
+    const subEl = document.getElementById('quick-drop-subtitle');
+    const statusEl = document.getElementById('quick-drop-status');
+    const clearBtn = document.getElementById('quick-drop-clear-btn');
+    const reopenBtn = document.getElementById('quick-drop-reopen-btn');
+    const browseBtn = document.getElementById('hero-browse-btn');
+    const fileRow = document.getElementById('quick-drop-file-row');
+
+    if (!zone) return;
+
+    zone.setAttribute('data-state', state);
+    zone.classList.remove(
+      'qd-state-selected',
+      'qd-state-processing',
+      'qd-state-success',
+      'qd-state-invalid',
+      'qd-state-error'
+    );
+    if (state !== 'default' && state !== 'drag-over') {
+      zone.classList.add(`qd-state-${state}`);
+    }
+
+    if (titleEl) {
+      if (state === 'default') {
+        titleEl.innerHTML = 'Drag &amp; drop <span class="qd-accent">PDFs</span>,<br><span class="qd-accent">images</span>, or any <span class="qd-accent">file</span>';
+      } else {
+        const titleMap = {
+          'drag-over': "Drop'em right here!",
+          'selected': 'File selected',
+          'processing': 'Checking file...',
+          'success': 'File ready to process!',
+          'invalid': 'Unsupported file format',
+          'error': 'Unable to read file'
+        };
+        titleEl.textContent = titleMap[state] || 'Drag & drop PDFs, images, or any file';
+      }
+    }
+
+    if (subEl) {
+      if (state === 'default') {
+        subEl.innerHTML = 'or <span class="qd-inline-browse">browse files</span> on your device';
+      } else {
+        const subMap = {
+          'drag-over': 'Release to validate locally and pick a tool',
+          'selected': 'Preparing local inspection...',
+          'processing': 'Checking file structure in browser RAM',
+          'success': 'Choose a compatible tool or drop another file',
+          'invalid': 'Supported: PDF, JPG, PNG, WebP, GIF, BMP, SVG, ZIP',
+          'error': 'Verify the file is readable and try again'
+        };
+        subEl.textContent = subMap[state] || '';
+      }
+    }
+
+    if (statusEl) {
+      const showInlineStatus = message && (state === 'invalid' || state === 'error' || state === 'processing');
+      if (showInlineStatus) {
+        statusEl.textContent = message;
+        statusEl.classList.remove('hidden');
+      } else {
+        statusEl.textContent = '';
+        statusEl.classList.add('hidden');
+      }
+    }
+
+    if (state === 'default' || state === 'drag-over') {
+      if (fileRow && state === 'default') updateQuickDropFilePreview(null);
+    }
+
+    if (clearBtn) {
+      clearBtn.classList.toggle('hidden', state === 'default' || state === 'drag-over' || state === 'processing');
+    }
+    if (reopenBtn) {
+      reopenBtn.classList.toggle('hidden', state !== 'success' || !lastUniversalSelection);
+    }
+    if (browseBtn) {
+      browseBtn.classList.toggle('hidden', state === 'success' && Boolean(lastUniversalSelection));
+    }
+  }
+
+  function resetQuickDropState() {
+    lastUniversalSelection = null;
+    updateQuickDropFilePreview(null);
+    setQuickDropState('default');
+  }
+
+  function detectQuickDropKind(file) {
+    if (!file || !file.name) return null;
+    const lower = file.name.toLowerCase();
+    const type = (file.type || '').toLowerCase();
+
+    if (lower.endsWith('.pdf') || type === 'application/pdf') return 'pdf';
+    if (lower.endsWith('.svg') || type === 'image/svg+xml') return 'svg';
+    if (lower.endsWith('.zip') || type === 'application/zip' || type === 'application/x-zip-compressed') return 'zip';
+    if (type.startsWith('image/') || /\.(jpg|jpeg|png|webp|gif|bmp)$/i.test(lower)) return 'image';
+    return null;
+  }
+
+  async function validateQuickDropFile(file, kind) {
+    if (typeof file.size === 'number' && file.size === 0) {
+      if (!file.type && !file.name.includes('.')) {
+        return { state: 'error', reason: 'Folders cannot be processed here. Please select files.' };
+      }
+      return { state: 'invalid', reason: `"${file.name}" is empty (0 bytes).` };
+    }
+
+    if (typeof file.slice === 'function') {
+      const slice = file.slice(0, 64);
+      if (slice && typeof slice.arrayBuffer === 'function') {
+        const buf = await slice.arrayBuffer();
+        const bytes = new Uint8Array(buf);
+        if (bytes.length === 0) {
+          return { state: 'error', reason: `"${file.name}" could not be read from disk.` };
+        }
+        if (kind === 'pdf') {
+          const head = String.fromCharCode(...bytes.slice(0, Math.min(bytes.length, 16)));
+          if (!head.includes('%PDF')) {
+            return { state: 'error', reason: `"${file.name}" does not contain a valid PDF header.` };
+          }
+        } else if (kind === 'zip') {
+          if (bytes.length < 2 || bytes[0] !== 0x50 || bytes[1] !== 0x4b) {
+            return { state: 'error', reason: `"${file.name}" is not a valid ZIP archive.` };
+          }
+        } else if (kind === 'svg') {
+          const snippet = String.fromCharCode(...bytes).toLowerCase();
+          if (!snippet.includes('<svg') && !snippet.includes('<?xml')) {
+            return { state: 'error', reason: `"${file.name}" does not contain valid SVG markup.` };
+          }
+        }
+      }
+    }
+
+    return { state: 'success' };
   }
 
   function setupUniversalDropzone() {
     const heroDropzone = document.getElementById('hero-universal-dropzone');
     const heroFileInput = document.getElementById('hero-file-input');
     const heroBrowseBtn = document.getElementById('hero-browse-btn');
+    const clearBtn = document.getElementById('quick-drop-clear-btn');
+    const reopenBtn = document.getElementById('quick-drop-reopen-btn');
 
     if (heroBrowseBtn && heroFileInput) {
-      heroBrowseBtn.addEventListener('click', () => heroFileInput.click());
+      heroBrowseBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        heroFileInput.click();
+      });
       heroFileInput.addEventListener('change', (e) => {
-        handleUniversalFiles(Array.from(e.target.files));
+        const picked = Array.from(e.target.files || []);
+        if (picked.length > 0) {
+          handleUniversalFiles(picked);
+        }
         heroFileInput.value = '';
       });
     }
 
+    if (clearBtn) {
+      clearBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        lastUniversalSelection = null;
+        setQuickDropState('default');
+      });
+    }
+
+    if (reopenBtn) {
+      reopenBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (lastUniversalSelection) {
+          showQuickToolModal(lastUniversalSelection.files, lastUniversalSelection.kind);
+        }
+      });
+    }
+
     if (heroDropzone) {
-      Utils.setupDropZone(heroDropzone, handleUniversalFiles);
+      heroDropzone.addEventListener('click', (e) => {
+        if (heroFileInput && !e.target.closest('button') && !e.target.closest('#quick-drop-file-row')) {
+          heroFileInput.click();
+        }
+      });
+
+      ['dragenter', 'dragover'].forEach(evName => {
+        heroDropzone.addEventListener(evName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          heroDropzone.classList.add('drag-active');
+          setQuickDropState('drag-over');
+        });
+      });
+
+      heroDropzone.addEventListener('dragleave', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!e.relatedTarget || !heroDropzone.contains(e.relatedTarget)) {
+          heroDropzone.classList.remove('drag-active');
+          setQuickDropState(lastUniversalSelection ? 'success' : 'default',
+            lastUniversalSelection ? lastUniversalSelection.summary : '');
+        }
+      });
+
+      heroDropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        heroDropzone.classList.remove('drag-active');
+        const dt = e.dataTransfer;
+        const files = Array.from((dt && dt.files) || []);
+        if (files.length === 0) {
+          lastUniversalSelection = null;
+          setQuickDropState('error', 'No readable file found in drop payload.');
+          Utils.showToast('No readable file detected. Try browsing from your device.', 'error');
+          return;
+        }
+        handleUniversalFiles(files);
+      });
     }
   }
 
-  function handleUniversalFiles(files) {
-    if (!files || files.length === 0) return;
+  async function handleUniversalFiles(files) {
+    if (!files || files.length === 0) {
+      setQuickDropState('invalid', 'No files were selected.');
+      return;
+    }
+
     const file = files[0];
-    const isPdf = file.name.toLowerCase().endsWith('.pdf') || file.type === 'application/pdf';
-    const isImage = file.type.startsWith('image/') || /\.(jpg|jpeg|png|webp|gif|bmp)$/i.test(file.name);
+    const totalBytes = files.reduce((acc, f) => acc + (typeof f.size === 'number' ? f.size : 0), 0);
+    const sizeText = totalBytes > 0 && window.Utils && typeof Utils.formatBytes === 'function'
+      ? Utils.formatBytes(totalBytes)
+      : '';
+    const countLabel = files.length > 1 ? `${files[0].name} (+${files.length - 1} more)` : file.name;
+    const summaryText = sizeText ? `${countLabel} • ${sizeText}` : countLabel;
 
-    if (isPdf) {
+    setQuickDropState('selected', summaryText);
 
-      showQuickToolModal(files, 'pdf');
-    } else if (isImage) {
-      showQuickToolModal(files, 'image');
-    } else {
-      Utils.showToast('Please drop a valid PDF or Image file.', 'warning');
+    const kind = detectQuickDropKind(file);
+    if (!kind) {
+      lastUniversalSelection = null;
+      updateQuickDropFilePreview(null);
+      const ext = file.name.includes('.') ? `.${file.name.split('.').pop().toLowerCase()}` : 'unknown';
+      const msg = `Unsupported type (${ext}). Supported: PDF, JPG, PNG, WebP, GIF, BMP, SVG, ZIP.`;
+      setQuickDropState('invalid', msg);
+      Utils.showToast(msg, 'warning');
+      return;
+    }
+
+    setQuickDropState('processing', `Validating ${countLabel}...`);
+
+    try {
+      const check = await validateQuickDropFile(file, kind);
+      if (check.state !== 'success') {
+        lastUniversalSelection = null;
+        updateQuickDropFilePreview(null);
+        setQuickDropState(check.state, check.reason);
+        Utils.showToast(check.reason, check.state === 'error' ? 'error' : 'warning');
+        return;
+      }
+
+      lastUniversalSelection = { files, kind, summary: summaryText };
+      updateQuickDropFilePreview(files, kind);
+      setQuickDropState('success', summaryText);
+      showQuickToolModal(files, kind);
+    } catch (err) {
+      lastUniversalSelection = null;
+      updateQuickDropFilePreview(null);
+      const errMsg = err && err.message ? err.message : 'Unable to inspect selected file.';
+      setQuickDropState('error', errMsg);
+      Utils.showToast(errMsg, 'error');
     }
   }
 
@@ -932,8 +1585,9 @@ const App = (() => {
     const optionsList = document.getElementById('universal-modal-options');
 
     if (!modal) {
-
       if (type === 'pdf') openTool('pdf-compressor', files);
+      else if (type === 'zip') openTool('zip-extractor', files);
+      else if (type === 'svg') openTool('svg-to-png', files);
       else openTool('image-compressor', files);
       return;
     }
@@ -941,33 +1595,50 @@ const App = (() => {
     title.textContent = `Choose a tool for "${files[0].name}" (${files.length} file${files.length > 1 ? 's' : ''}):`;
     optionsList.innerHTML = '';
 
-    const suggestions = type === 'pdf'
-      ? [
-          { id: 'pvc-card-maker', name: 'PVC Card Maker', desc: 'Extract & print PAN, Aadhaar or Voter ID' },
-          { id: 'pdf-compressor', name: 'Compress PDF', desc: 'Reduce PDF file size' },
-          { id: 'pdf-to-jpg', name: 'Convert to JPG', desc: 'Extract pages as JPG images' },
-          { id: 'pdf-to-png', name: 'Convert to PNG', desc: 'Extract pages as PNG images' },
-          { id: 'pdf-extractor', name: 'Extract Pages', desc: 'Select specific pages to extract' },
-          { id: 'pdf-merger', name: 'Merge PDF', desc: 'Combine with other PDFs' },
-          { id: 'pdf-splitter', name: 'Split PDF', desc: 'Divide PDF by page ranges' }
-        ]
-      : [
-          { id: 'pvc-card-maker', name: 'PVC Card Maker', desc: 'Extract & print PAN, Aadhaar or Voter ID' },
-          { id: 'image-compressor', name: 'Compress Image', desc: 'Reduce image file size with live preview' },
-          { id: 'image-resizer', name: 'Resize Image', desc: 'Scale by dimensions or percentage' },
-          { id: 'image-converter', name: 'Convert Format', desc: 'Convert between JPG, PNG, WebP' },
-          { id: 'jpg-to-pdf', name: 'Convert to PDF', desc: 'Compile image into a PDF document' }
-        ];
+    let suggestions;
+    if (type === 'pdf') {
+      suggestions = [
+        { id: 'pvc-card-maker', name: 'PVC Card Maker', desc: 'Extract & print PAN, Aadhaar or Voter ID' },
+        { id: 'pdf-compressor', name: 'Compress PDF', desc: 'Reduce PDF file size' },
+        { id: 'pdf-to-jpg', name: 'Convert to JPG', desc: 'Extract pages as JPG images' },
+        { id: 'pdf-to-png', name: 'Convert to PNG', desc: 'Extract pages as PNG images' },
+        { id: 'pdf-extractor', name: 'Extract Pages', desc: 'Select specific pages to extract' },
+        { id: 'pdf-merger', name: 'Merge PDF', desc: 'Combine with other PDFs' },
+        { id: 'pdf-splitter', name: 'Split PDF', desc: 'Divide PDF by page ranges' }
+      ];
+    } else if (type === 'zip') {
+      suggestions = [
+        { id: 'zip-extractor', name: 'ZIP File Extractor', desc: 'Browse and extract archive files' },
+        { id: 'file-analyzer', name: 'File Size Analyzer', desc: 'Inspect metadata & SHA-256 checksum' },
+        { id: 'file-previewer', name: 'Universal File Previewer', desc: 'Inspect file details safely' }
+      ];
+    } else if (type === 'svg') {
+      suggestions = [
+        { id: 'svg-to-png', name: 'SVG to PNG', desc: 'Render crisp vector graphics to PNG' },
+        { id: 'svg-to-jpg', name: 'SVG to JPG', desc: 'Export SVG vector artwork as JPG' },
+        { id: 'image-resizer', name: 'Resize Image', desc: 'Scale SVG output dimensions' },
+        { id: 'image-preview-tool', name: 'Image Preview Tool', desc: 'Inspect dimensions and details' }
+      ];
+    } else {
+      suggestions = [
+        { id: 'pvc-card-maker', name: 'PVC Card Maker', desc: 'Extract & print PAN, Aadhaar or Voter ID' },
+        { id: 'image-compressor', name: 'Compress Image', desc: 'Reduce image file size with live preview' },
+        { id: 'image-resizer', name: 'Resize Image', desc: 'Scale by dimensions or percentage' },
+        { id: 'image-converter', name: 'Convert Format', desc: 'Convert between JPG, PNG, WebP' },
+        { id: 'jpg-to-pdf', name: 'Convert to PDF', desc: 'Compile image into a PDF document' }
+      ];
+    }
 
     suggestions.forEach(item => {
       const btn = document.createElement('button');
       btn.className = 'quick-tool-option';
       btn.innerHTML = `
-        <strong>${item.name}</strong>
-        <span>${item.desc}</span>
+        <strong>${Utils.escapeHtml(item.name)}</strong>
+        <span>${Utils.escapeHtml(item.desc)}</span>
       `;
       btn.addEventListener('click', () => {
         closeModal('universal-modal');
+        resetQuickDropState();
         openTool(item.id, files);
       });
       optionsList.appendChild(btn);
@@ -1023,12 +1694,26 @@ const App = (() => {
 
     const apkDownloadBtn = document.getElementById('apk-download-btn');
     const mobileApkDownloadBtn = document.getElementById('mobile-apk-download-btn');
+    const footerApkLink = document.getElementById('footer-apk-link');
     if (apkDownloadBtn) {
       apkDownloadBtn.addEventListener('click', handleGetApkClick);
     }
     if (mobileApkDownloadBtn) {
       mobileApkDownloadBtn.addEventListener('click', handleGetApkClick);
     }
+    if (footerApkLink) {
+      footerApkLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        handleGetApkClick(e);
+      });
+    }
+
+    document.querySelectorAll('.footer-group-links a[data-tool]').forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        openTool(link.dataset.tool);
+      });
+    });
   }
 
   // Centralized FileForge Mobile Android APK Release Asset Configuration
@@ -1280,18 +1965,57 @@ const App = (() => {
     });
   }
 
+  function renderRelatedTools(currentTool) {
+    const container = document.getElementById('related-tools-grid');
+    const section = document.getElementById('related-tools-section');
+    if (!container || !section || !currentTool) return;
+
+    const primaryCat = currentTool.category[0];
+    const related = TOOLS_DATA
+      .filter(t => t.id !== currentTool.id && t.category.includes(primaryCat))
+      .slice(0, 4);
+
+    if (related.length === 0) {
+      section.classList.add('hidden');
+      return;
+    }
+
+    section.classList.remove('hidden');
+    container.innerHTML = '';
+    related.forEach(item => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'related-tool-item';
+      btn.innerHTML = `
+        <div style="min-width: 0;">
+          <strong>${Utils.escapeHtml(item.name)}</strong>
+          <span>${Utils.escapeHtml(CATEGORY_LABELS[item.category[0]] || item.category[0])}</span>
+        </div>
+        <svg style="width:14px;height:14px;color:var(--text-muted);flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+      `;
+      btn.addEventListener('click', () => openTool(item.id));
+      container.appendChild(btn);
+    });
+  }
+
   function showHomeView(updateHash = true) {
 
     resetAllToolStates();
+    resetQuickDropState();
     activeToolId = null;
     document.body.classList.remove('has-active-tool');
     if (updateHash) history.pushState(null, '', window.location.pathname);
     updateNavActiveState(true);
 
-    document.getElementById('hero-section').classList.remove('hidden');
-    document.getElementById('tools-grid-section').classList.remove('hidden');
-    document.getElementById('features-section').classList.remove('hidden');
-    document.getElementById('security-section').classList.remove('hidden');
+    const heroEl = document.getElementById('hero-section');
+    const searchEl = document.getElementById('search-controls-section');
+    const discEl = document.getElementById('discovery-section');
+    const gridEl = document.getElementById('tools-grid-section');
+
+    if (heroEl) heroEl.classList.remove('hidden');
+    if (searchEl) searchEl.classList.remove('hidden');
+    if (discEl) discEl.classList.remove('hidden');
+    if (gridEl) gridEl.classList.remove('hidden');
 
     document.getElementById('active-tool-view').classList.add('hidden');
 
@@ -1307,6 +2031,7 @@ const App = (() => {
   function openTool(toolId, preloadedFiles = null) {
 
     resetAllToolStates();
+    resetQuickDropState();
 
     activeToolId = toolId;
     window.location.hash = toolId;
@@ -1320,16 +2045,37 @@ const App = (() => {
       window.ToolGuides.renderGuide(toolId);
     }
 
-    document.getElementById('hero-section').classList.add('hidden');
-    document.getElementById('tools-grid-section').classList.add('hidden');
-    document.getElementById('features-section').classList.add('hidden');
-    document.getElementById('security-section').classList.add('hidden');
+    const heroEl = document.getElementById('hero-section');
+    const searchEl = document.getElementById('search-controls-section');
+    const discEl = document.getElementById('discovery-section');
+    const gridEl = document.getElementById('tools-grid-section');
+
+    if (heroEl) heroEl.classList.add('hidden');
+    if (searchEl) searchEl.classList.add('hidden');
+    if (discEl) discEl.classList.add('hidden');
+    if (gridEl) gridEl.classList.add('hidden');
 
     const activeView = document.getElementById('active-tool-view');
     activeView.classList.remove('hidden');
 
     document.getElementById('active-tool-title').textContent = tool.name;
     document.getElementById('active-tool-desc').textContent = tool.desc;
+
+    const catBtn = document.getElementById('breadcrumb-category-btn');
+    const crumbName = document.getElementById('breadcrumb-tool-name');
+    const primaryCat = tool.category[0] || 'all';
+    if (catBtn) {
+      catBtn.textContent = CATEGORY_LABELS[primaryCat] || 'Tools';
+      catBtn.onclick = () => {
+        showHomeView();
+        setFilter(primaryCat);
+      };
+    }
+    if (crumbName) {
+      crumbName.textContent = tool.name;
+    }
+
+    renderRelatedTools(tool);
 
     document.querySelectorAll('.tool-workspace-container').forEach(c => c.classList.add('hidden'));
 
@@ -1467,6 +2213,8 @@ const App = (() => {
     openTool,
     showHomeView,
     setFilter,
+    handleUniversalFiles,
+    setQuickDropState,
     resetAllToolStates,
     resetToolState
   };

@@ -78,8 +78,11 @@ const PDFMetadataEditor = (() => {
     showProgress(25, 'Reading PDF metadata...');
 
     try {
-      const buffer = await Utils.readFileAsArrayBuffer(file);
-      const pdfDoc = await PDFLib.PDFDocument.load(buffer, { ignoreEncryption: true });
+      const { pdfLibDoc: pdfDoc, buffer } = await Utils.loadPdfWithPassword(file, {
+        needWritableBuffer: true,
+        needPdfJs: false,
+        onStatus: (msg) => showProgress(25, msg)
+      });
 
       currentFile = {
         file,
@@ -104,8 +107,12 @@ const PDFMetadataEditor = (() => {
 
       Utils.showToast(`Loaded metadata for "${file.name}". Edit fields and click Save.`, 'info');
     } catch (err) {
-      console.error(err);
-      Utils.showToast('Failed to load PDF: ' + err.message, 'error');
+      if (err && err.code === 'PASSWORD_CANCELLED') {
+        Utils.showToast('Password entry cancelled.', 'info');
+      } else {
+        console.error(err);
+        Utils.showToast('Failed to load PDF: ' + err.message, 'error');
+      }
       resetTool();
     } finally {
       Utils.setProcessing(false);

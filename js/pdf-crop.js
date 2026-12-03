@@ -108,9 +108,11 @@ const PDFCrop = (() => {
     showProgress(20, 'Loading PDF document...');
 
     try {
-      const buffer = await Utils.readFileAsArrayBuffer(file);
-      const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(buffer.slice(0)) });
-      const pdf = await loadingTask.promise;
+      const { pdfDoc: pdf, buffer } = await Utils.loadPdfWithPassword(file, {
+        needWritableBuffer: true,
+        needPdfJs: true,
+        onStatus: (msg) => showProgress(20, msg)
+      });
       const pageCount = pdf.numPages;
 
       const page1 = await pdf.getPage(1);
@@ -136,8 +138,12 @@ const PDFCrop = (() => {
       await renderPageOnePreview();
       Utils.showToast(`Loaded "${file.name}" (${pageCount} pages). Drag box or handles to crop! ✂️`, 'info');
     } catch (err) {
-      console.error(err);
-      Utils.showToast('Failed to load PDF: ' + (err.message || 'Corrupted file'), 'error');
+      if (err && err.code === 'PASSWORD_CANCELLED') {
+        Utils.showToast('Password entry cancelled.', 'info');
+      } else {
+        console.error(err);
+        Utils.showToast('Failed to load PDF: ' + (err.message || 'Corrupted file'), 'error');
+      }
       resetTool();
     } finally {
       Utils.setProcessing(false);

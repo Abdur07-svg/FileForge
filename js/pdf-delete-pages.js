@@ -78,9 +78,11 @@ const PDFDeletePages = (() => {
     showProgress(15, 'Loading PDF document...');
 
     try {
-      const buffer = await Utils.readFileAsArrayBuffer(file);
-      const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(buffer.slice(0)) });
-      const pdf = await loadingTask.promise;
+      const { pdfDoc: pdf, buffer } = await Utils.loadPdfWithPassword(file, {
+        needWritableBuffer: true,
+        needPdfJs: true,
+        onStatus: (msg) => showProgress(18, msg)
+      });
       const pageCount = pdf.numPages;
 
       if (pageCount <= 1) {
@@ -115,8 +117,12 @@ const PDFDeletePages = (() => {
       updateStatus();
       Utils.showToast(`Loaded "${file.name}" (${pageCount} pages). Click on any page to mark it for deletion.`, 'info');
     } catch (err) {
-      console.error(err);
-      Utils.showToast(err.message || 'Failed to load PDF file.', 'error');
+      if (err && err.code === 'PASSWORD_CANCELLED') {
+        Utils.showToast('Password entry cancelled.', 'info');
+      } else {
+        console.error(err);
+        Utils.showToast(err.message || 'Failed to load PDF file.', 'error');
+      }
       resetTool();
     } finally {
       Utils.setProcessing(false);

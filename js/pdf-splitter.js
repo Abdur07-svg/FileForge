@@ -76,8 +76,11 @@ const PDFSplitter = (() => {
     showProgress(20, 'Loading PDF document...');
 
     try {
-      const buffer = await Utils.readFileAsArrayBuffer(file);
-      const doc = await PDFLib.PDFDocument.load(buffer, { ignoreEncryption: true });
+      const { pdfLibDoc: doc, buffer } = await Utils.loadPdfWithPassword(file, {
+        needWritableBuffer: true,
+        needPdfJs: false,
+        onStatus: (msg) => showProgress(25, msg)
+      });
       totalPages = doc.getPageCount();
 
       currentFile = { file, name: file.name, buffer, pageCount: totalPages };
@@ -94,8 +97,12 @@ const PDFSplitter = (() => {
 
       Utils.showToast(`Loaded PDF with ${totalPages} pages. Configure split mode and start!`, 'success');
     } catch (err) {
-      console.error(err);
-      Utils.showToast('Failed to open PDF: ' + err.message, 'error');
+      if (err && err.code === 'PASSWORD_CANCELLED') {
+        Utils.showToast('Password entry cancelled.', 'info');
+      } else {
+        console.error(err);
+        Utils.showToast('Failed to open PDF: ' + err.message, 'error');
+      }
     } finally {
       Utils.setProcessing(false);
       hideProgress();
@@ -336,10 +343,14 @@ const PDFExtractor = (() => {
     showProgress(15, 'Loading PDF document...');
 
     try {
-      const buffer = await Utils.readFileAsArrayBuffer(file);
+      const { pdfDoc: loadedPdf, buffer } = await Utils.loadPdfWithPassword(file, {
+        needWritableBuffer: true,
+        needPdfJs: true,
+        onStatus: (msg) => showProgress(20, msg)
+      });
       currentFile = { file, name: file.name, buffer };
 
-      pdfDoc = await pdfjsLib.getDocument({ data: new Uint8Array(buffer) }).promise;
+      pdfDoc = loadedPdf;
       totalPages = pdfDoc.numPages;
 
       pageItems = [];
@@ -360,8 +371,12 @@ const PDFExtractor = (() => {
       await renderPageThumbnails();
       Utils.showToast(`Loaded ${totalPages} pages. Click pages to select them for extraction.`, 'info');
     } catch (err) {
-      console.error(err);
-      Utils.showToast('Failed to open PDF: ' + err.message, 'error');
+      if (err && err.code === 'PASSWORD_CANCELLED') {
+        Utils.showToast('Password entry cancelled.', 'info');
+      } else {
+        console.error(err);
+        Utils.showToast('Failed to open PDF: ' + err.message, 'error');
+      }
     } finally {
       Utils.setProcessing(false);
       hideProgress();

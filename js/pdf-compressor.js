@@ -326,19 +326,13 @@ const PDFCompressor = (() => {
     showProgress(25, 'Inspecting PDF document structure...');
 
     try {
-      const buffer = await Utils.readFileAsArrayBuffer(file);
+      const { pdfLibDoc, buffer } = await Utils.loadPdfWithPassword(file, {
+        needWritableBuffer: true,
+        needPdfJs: false,
+        onStatus: (msg) => showProgress(30, msg)
+      });
 
-      let pdfDoc = null;
-      try {
-        pdfDoc = await PDFLib.PDFDocument.load(buffer, { ignoreEncryption: true });
-      } catch (loadErr) {
-        if (loadErr.message && loadErr.message.toLowerCase().includes('password')) {
-          throw new Error('This PDF is password-protected. Please provide an unlocked PDF file.');
-        }
-        throw new Error('Unable to read PDF. The document may be corrupted or invalid.');
-      }
-
-      const pageCount = pdfDoc.getPageCount();
+      const pageCount = pdfLibDoc.getPageCount();
       showProgress(50, 'Analyzing content (text, vectors, images)...');
 
       const docType = await detectPdfContent(buffer, pageCount);
@@ -380,8 +374,12 @@ const PDFCompressor = (() => {
 
       Utils.showToast(`Loaded "${file.name}" (${pageCount} pages${typeLabel}).`, 'info');
     } catch (err) {
-      console.error(err);
-      Utils.showToast(err.message || 'Failed to open PDF file.', 'error');
+      if (err && err.code === 'PASSWORD_CANCELLED') {
+        Utils.showToast('Password entry cancelled.', 'info');
+      } else {
+        console.error(err);
+        Utils.showToast(err.message || 'Failed to open PDF file.', 'error');
+      }
       resetTool();
     } finally {
       Utils.setProcessing(false);

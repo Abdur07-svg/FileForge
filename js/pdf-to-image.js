@@ -112,10 +112,14 @@ const PDFToImage = (() => {
     showProgress(15, 'Loading PDF document...');
 
     try {
-      const buffer = await Utils.readFileAsArrayBuffer(file);
+      const { pdfDoc: loadedPdf, buffer } = await Utils.loadPdfWithPassword(file, {
+        needWritableBuffer: false,
+        needPdfJs: true,
+        onStatus: (msg) => showProgress(18, msg)
+      });
       currentFile = { file, name: file.name, buffer };
 
-      pdfDoc = await pdfjsLib.getDocument({ data: new Uint8Array(buffer) }).promise;
+      pdfDoc = loadedPdf;
       totalPages = pdfDoc.numPages;
 
       pageItems = [];
@@ -140,8 +144,12 @@ const PDFToImage = (() => {
       await renderThumbnails();
       Utils.showToast(`PDF loaded: ${totalPages} page(s). Select pages and click Convert.`, 'success');
     } catch (err) {
-      console.error(err);
-      Utils.showToast('Failed to open PDF: ' + err.message, 'error');
+      if (err && err.code === 'PASSWORD_CANCELLED') {
+        Utils.showToast('Password entry cancelled.', 'info');
+      } else {
+        console.error(err);
+        Utils.showToast('Failed to open PDF: ' + err.message, 'error');
+      }
     } finally {
       Utils.setProcessing(false);
       hideProgress();

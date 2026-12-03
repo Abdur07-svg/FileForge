@@ -70,9 +70,11 @@ const PDFToText = (() => {
     showProgress(15, 'Loading PDF document...');
 
     try {
-      const buffer = await Utils.readFileAsArrayBuffer(file);
-      const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(buffer.slice(0)) });
-      const pdf = await loadingTask.promise;
+      const { pdfDoc: pdf, buffer } = await Utils.loadPdfWithPassword(file, {
+        needWritableBuffer: false,
+        needPdfJs: true,
+        onStatus: (msg) => showProgress(18, msg)
+      });
       const pageCount = pdf.numPages;
 
       currentFile = {
@@ -89,8 +91,12 @@ const PDFToText = (() => {
 
       await extractTextFromPDF();
     } catch (err) {
-      console.error(err);
-      Utils.showToast('Failed to extract text: ' + err.message, 'error');
+      if (err && err.code === 'PASSWORD_CANCELLED') {
+        Utils.showToast('Password entry cancelled.', 'info');
+      } else {
+        console.error(err);
+        Utils.showToast('Failed to extract text: ' + err.message, 'error');
+      }
       resetTool();
     } finally {
       Utils.setProcessing(false);

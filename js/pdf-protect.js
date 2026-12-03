@@ -551,16 +551,11 @@ const PDFProtect = (() => {
     showProgress(25, 'Loading PDF document...');
 
     try {
-      const buffer = await Utils.readFileAsArrayBuffer(file);
-      let pdfDoc = null;
-      try {
-        pdfDoc = await PDFLib.PDFDocument.load(buffer);
-      } catch (err) {
-        if (err.message && err.message.toLowerCase().includes('password')) {
-          throw new Error('This PDF is already encrypted / password protected.');
-        }
-        throw err;
-      }
+      const { pdfLibDoc: pdfDoc, buffer } = await Utils.loadPdfWithPassword(file, {
+        needWritableBuffer: true,
+        needPdfJs: false,
+        onStatus: (msg) => showProgress(30, msg)
+      });
 
       const pageCount = pdfDoc.getPageCount();
 
@@ -584,8 +579,12 @@ const PDFProtect = (() => {
 
       Utils.showToast(`Loaded "${file.name}". Enter a password to encrypt.`, 'info');
     } catch (err) {
-      console.error(err);
-      Utils.showToast(err.message || 'Failed to load PDF.', 'error');
+      if (err && err.code === 'PASSWORD_CANCELLED') {
+        Utils.showToast('Password entry cancelled.', 'info');
+      } else {
+        console.error(err);
+        Utils.showToast(err.message || 'Failed to load PDF.', 'error');
+      }
       resetTool();
     } finally {
       Utils.setProcessing(false);
