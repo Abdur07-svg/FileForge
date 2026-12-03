@@ -1336,15 +1336,17 @@
         </div>
 
         <div id="tools-pagination" class="tools-pagination">
-          <div class="pagination-info" id="pagination-info">Showing 1–12 of 53 tools</div>
-          <div class="pagination-controls">
-            <button type="button" id="toggle-show-all-btn" class="pagination-btn" aria-pressed="false">Show All</button>
-            <button type="button" id="pagination-prev" class="pagination-btn" aria-label="Previous page">
+          <div class="pagination-summary-row">
+            <div class="pagination-info" id="pagination-info">Showing 1–12 of 53 tools</div>
+            <button type="button" id="toggle-show-all-btn" class="pagination-btn pagination-show-all-btn" aria-pressed="false">Show All</button>
+          </div>
+          <div id="pagination-controls" class="pagination-controls">
+            <button type="button" id="pagination-prev" class="pagination-btn pagination-nav-btn" aria-label="Previous page">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
               <span>Prev</span>
             </button>
             <div id="pagination-numbers" class="pagination-numbers"></div>
-            <button type="button" id="pagination-next" class="pagination-btn" aria-label="Next page">
+            <button type="button" id="pagination-next" class="pagination-btn pagination-nav-btn" aria-label="Next page">
               <span>Next</span>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
             </button>

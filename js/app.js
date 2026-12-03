@@ -1189,6 +1189,8 @@ const App = (() => {
   function renderPagination(totalCount, totalPages, startIdx, endIdx) {
     const paginationWrap = document.getElementById('tools-pagination');
     const paginationInfo = document.getElementById('pagination-info');
+    const paginationControls = document.getElementById('pagination-controls');
+    const showAllBtn = document.getElementById('toggle-show-all-btn');
     const numbersContainer = document.getElementById('pagination-numbers');
     const prevBtn = document.getElementById('pagination-prev');
     const nextBtn = document.getElementById('pagination-next');
@@ -1204,6 +1206,15 @@ const App = (() => {
 
     if (paginationInfo) {
       paginationInfo.textContent = `Showing ${startIdx + 1}–${endIdx} of ${totalCount} tools`;
+    }
+
+    if (showAllBtn) {
+      const canToggleShowAll = showAllTools || totalCount > ITEMS_PER_PAGE;
+      showAllBtn.classList.toggle('hidden', !canToggleShowAll);
+    }
+
+    if (paginationControls) {
+      paginationControls.classList.toggle('hidden', showAllTools || totalPages <= 1);
     }
 
     if (prevBtn) prevBtn.disabled = (currentPage <= 1 || showAllTools);

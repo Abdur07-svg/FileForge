@@ -1324,72 +1324,137 @@ body.is-native-app #apk-download-btn {
   border-radius: var(--radius-md);
 }
 
-/* Pagination */
+/* Pagination (Borderless Mobile-First Layout) */
 .tools-pagination {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
   justify-content: space-between;
   gap: 10px;
   margin-top: 16px;
-  padding-top: 14px;
+  padding: 14px 0 0;
   border-top: 1px solid var(--border-subtle);
+}
+
+.pagination-summary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
 }
 
 .pagination-info {
   font-family: var(--font-mono);
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   color: var(--text-muted);
+  white-space: nowrap;
 }
 
 .pagination-controls {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 6px;
-  flex-wrap: wrap;
-  justify-content: center;
+  width: 100%;
+}
+
+.pagination-controls.hidden {
+  display: none !important;
 }
 
 .pagination-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 4px;
-  padding: 6px 10px;
+  height: 32px;
+  padding: 0 10px;
   border-radius: var(--radius-sm);
   background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   color: var(--text-primary);
-  font-size: 0.8rem;
-  font-weight: 500;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast), color var(--transition-fast);
 }
 
-.pagination-btn svg { width: 14px; height: 14px; }
+.pagination-btn:hover:not(:disabled) {
+  border-color: var(--border-color);
+  background-color: var(--bg-surface-elevated);
+}
+
+.pagination-show-all-btn {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+}
+
+.pagination-show-all-btn[aria-pressed="true"] {
+  background-color: rgba(59, 130, 246, 0.14);
+  border-color: rgba(59, 130, 246, 0.45);
+  color: var(--color-primary);
+}
+
+.pagination-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
 .pagination-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 
 .pagination-numbers {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 4px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.pagination-numbers::-webkit-scrollbar {
+  display: none;
 }
 
 .page-num-btn {
   width: 30px;
-  height: 30px;
+  height: 32px;
+  flex-shrink: 0;
   border-radius: var(--radius-sm);
   background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   color: var(--text-secondary);
   font-family: var(--font-mono);
   font-size: 0.78rem;
+  font-weight: 600;
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.page-num-btn:hover {
+  border-color: var(--border-color);
+  color: var(--text-primary);
 }
 
 .page-num-btn.active {
   background-color: var(--color-primary);
   color: #ffffff;
   border-color: var(--color-primary);
+}
+
+@media (max-width: 360px) {
+  .pagination-nav-btn {
+    padding: 0 8px;
+    font-size: 0.74rem;
+  }
+  .page-num-btn {
+    width: 26px;
+    height: 30px;
+    font-size: 0.74rem;
+  }
 }
 
 /* ==========================================================================
@@ -2658,7 +2723,22 @@ pre, code { word-break: break-all; white-space: pre-wrap; max-width: 100%; }
   .tool-workspace-container { padding: 22px; }
   .panel-card { padding: 18px; }
   .pages-selection-toolbar { flex-direction: row; align-items: center; justify-content: space-between; }
-  .tools-pagination { flex-direction: row; }
+  .tools-pagination {
+    flex-direction: row;
+    align-items: center;
+    padding: 14px 0 0;
+  }
+  .pagination-summary-row {
+    width: auto;
+    justify-content: flex-start;
+  }
+  .pagination-controls {
+    display: flex;
+    width: auto;
+    padding-top: 0;
+    border-top: none;
+    justify-content: flex-end;
+  }
   .related-tools-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .site-footer { padding: 28px 0 22px; }
   .footer-layout {
