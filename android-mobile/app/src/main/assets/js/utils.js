@@ -639,6 +639,248 @@ const MobileUtils = (() => {
     });
   }
 
+  const pdfPasswordCache = new Map();
+
+  function getPdfCacheKey(fileOrName, byteLength) {
+    if (!fileOrName) return '';
+    if (typeof fileOrName === 'object' && fileOrName.name) {
+      return `${fileOrName.name}::${fileOrName.size || byteLength || 0}::${fileOrName.lastModified || 0}`;
+    }
+    return `${String(fileOrName)}::${byteLength || 0}`;
+  }
+
+  function isPasswordCancelledError(err) {
+    return !!(err && (err.code === 'PASSWORD_CANCELLED' || err.message === 'PASSWORD_CANCELLED'));
+  }
+
+  function promptPdfPassword(fileName = 'document.pdf', errorMessage = '') {
+    return new Promise((resolve, reject) => {
+      const modal = document.getElementById('mobile-pdf-password-modal');
+      const fileEl = document.getElementById('mobile-pdf-pwd-filename');
+      const input = document.getElementById('mobile-pdf-pwd-input');
+      const toggleBtn = document.getElementById('mobile-pdf-pwd-toggle-btn');
+      const errorEl = document.getElementById('mobile-pdf-pwd-error');
+      const submitBtn = document.getElementById('mobile-pdf-pwd-submit-btn');
+      const cancelBtn = document.getElementById('mobile-pdf-pwd-cancel-btn');
+      const closeBtn = document.getElementById('mobile-pdf-pwd-close-btn');
+
+      if (!modal || !input || !submitBtn) {
+        const fallback = typeof window.prompt === 'function'
+          ? window.prompt(`${errorMessage ? errorMessage + '\n' : ''}Enter password for ${fileName}:`)
+          : null;
+        if (fallback === null) {
+          const cancelErr = new Error('PASSWORD_CANCELLED');
+          cancelErr.code = 'PASSWORD_CANCELLED';
+          reject(cancelErr);
+        } else {
+          resolve(fallback);
+        }
+        return;
+      }
+
+      if (fileEl) fileEl.textContent = fileName || 'document.pdf';
+      input.value = '';
+      input.type = 'password';
+      if (toggleBtn) toggleBtn.textContent = 'Show';
+
+      if (errorEl) {
+        if (errorMessage) {
+          errorEl.textContent = errorMessage;
+          errorEl.classList.remove('hidden');
+        } else {
+          errorEl.textContent = '';
+          errorEl.classList.add('hidden');
+        }
+      }
+
+      const cleanup = () => {
+        submitBtn.removeEventListener('click', onSubmit);
+        if (cancelBtn) cancelBtn.removeEventListener('click', onCancel);
+        if (closeBtn) closeBtn.removeEventListener('click', onCancel);
+        if (toggleBtn) toggleBtn.removeEventListener('click', onToggle);
+        input.removeEventListener('keydown', onKeyDown);
+        modal.removeEventListener('click', onBackdropClick);
+        modal.classList.add('hidden');
+        document.body.classList.remove('modal-open');
+      };
+
+      const onSubmit = () => {
+        const val = input.value;
+        if (!val) {
+          if (errorEl) {
+            errorEl.textContent = 'Please enter the PDF password.';
+            errorEl.classList.remove('hidden');
+          }
+          input.focus();
+          return;
+        }
+        cleanup();
+        resolve(val);
+      };
+
+      const onCancel = () => {
+        cleanup();
+        const cancelErr = new Error('PDF password entry cancelled');
+        cancelErr.code = 'PASSWORD_CANCELLED';
+        reject(cancelErr);
+      };
+
+      const onToggle = () => {
+        const nextType = input.type === 'password' ? 'text' : 'password';
+        input.type = nextType;
+        if (toggleBtn) toggleBtn.textContent = nextType === 'password' ? 'Show' : 'Hide';
+        input.focus();
+      };
+
+      const onKeyDown = (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          onSubmit();
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          onCancel();
+        }
+      };
+
+      const onBackdropClick = (e) => {
+        if (e.target === modal) {
+          onCancel();
+        }
+      };
+
+      submitBtn.addEventListener('click', onSubmit);
+      if (cancelBtn) cancelBtn.addEventListener('click', onCancel);
+      if (closeBtn) closeBtn.addEventListener('click', onCancel);
+      if (toggleBtn) toggleBtn.addEventListener('click', onToggle);
+      input.addEventListener('keydown', onKeyDown);
+      modal.addEventListener('click', onBackdropClick);
+
+      document.body.classList.add('modal-open');
+      modal.classList.remove('hidden');
+      setTimeout(() => input.focus(), 60);
+    });
+  }
+
+  function isPdfPasswordError(err) {
+    if (!err) return false;
+    if (err.name === 'PasswordException') return true;
+    const msg = String(err.message || err || '').toLowerCase();
+    return msg.includes('password') || msg.includes('encrypted') || msg.includes('need a password');
+  }
+
+  async function openPdfJsWithPassword(arrayBuffer, fileOrName = 'document.pdf') {
+    if (!window.pdfjsLib) {
+      throw new Error('PDF viewer engine not loaded.');
+    }
+    const fileName = (typeof fileOrName === 'object' && fileOrName && fileOrName.name) ? fileOrName.name : String(fileOrName || 'document.pdf');
+    const bytes = arrayBuffer instanceof Uint8Array ? arrayBuffer : new Uint8Array(arrayBuffer);
+    const cacheKey = getPdfCacheKey(fileOrName, bytes.byteLength);
+    let password = pdfPasswordCache.get(cacheKey);
+    let errorMsg = '';
+
+    while (true) {
+      const opts = { data: bytes.slice(0) };
+      if (password !== undefined) {
+        opts.password = password;
+      }
+
+      try {
+        const pdfDoc = await pdfjsLib.getDocument(opts).promise;
+        if (password !== undefined && cacheKey) {
+          pdfPasswordCache.set(cacheKey, password);
+        }
+        return pdfDoc;
+      } catch (err) {
+        if (!isPdfPasswordError(err)) {
+          throw err;
+        }
+        if (password !== undefined) {
+          errorMsg = 'Incorrect password. Please try again.';
+        } else if (err && err.code === 2) {
+          errorMsg = 'Incorrect password. Please try again.';
+        } else {
+          errorMsg = '';
+        }
+        password = await promptPdfPassword(fileName, errorMsg);
+      }
+    }
+  }
+
+  async function rebuildUnlockedPdfDocument(pdfDoc) {
+    const outDoc = await PDFLib.PDFDocument.create();
+    const total = pdfDoc.numPages;
+
+    for (let p = 1; p <= total; p++) {
+      const page = await pdfDoc.getPage(p);
+      const baseViewport = page.getViewport({ scale: 1.0 });
+      const renderViewport = page.getViewport({ scale: 2.0 });
+
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.floor(renderViewport.width));
+      canvas.height = Math.max(1, Math.floor(renderViewport.height));
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      await page.render({ canvasContext: ctx, viewport: renderViewport }).promise;
+
+      const jpegDataUrl = canvas.toDataURL('image/jpeg', 0.92);
+      const jpegRes = await fetch(jpegDataUrl);
+      const jpegBytes = await jpegRes.arrayBuffer();
+      const embedded = await outDoc.embedJpg(jpegBytes);
+
+      const newPage = outDoc.addPage([baseViewport.width, baseViewport.height]);
+      newPage.drawImage(embedded, {
+        x: 0,
+        y: 0,
+        width: baseViewport.width,
+        height: baseViewport.height
+      });
+
+      canvas.width = 0;
+      canvas.height = 0;
+    }
+
+    return outDoc;
+  }
+
+  async function loadPdfLibWithPassword(arrayBuffer, fileOrName = 'document.pdf') {
+    if (!window.PDFLib) {
+      throw new Error('PDF processing library not loaded.');
+    }
+    const fileName = (typeof fileOrName === 'object' && fileOrName && fileOrName.name) ? fileOrName.name : String(fileOrName || 'document.pdf');
+    const bytes = arrayBuffer instanceof Uint8Array ? arrayBuffer : new Uint8Array(arrayBuffer);
+
+    try {
+      return await PDFLib.PDFDocument.load(bytes);
+    } catch (err) {
+      if (!isPdfPasswordError(err)) {
+        throw err;
+      }
+      const pdfDoc = await openPdfJsWithPassword(bytes, fileOrName || fileName);
+      try {
+        return await rebuildUnlockedPdfDocument(pdfDoc);
+      } finally {
+        try { pdfDoc.destroy(); } catch (e) {}
+      }
+    }
+  }
+
+  async function verifyAndUnlockPdfFile(file) {
+    if (!file) return false;
+    try {
+      const ab = await readFileAsArrayBuffer(file);
+      const pdfDoc = await openPdfJsWithPassword(ab, file);
+      try { pdfDoc.destroy(); } catch (e) {}
+      return true;
+    } catch (err) {
+      if (isPasswordCancelledError(err)) {
+        return false;
+      }
+      throw err;
+    }
+  }
+
   return {
     trackUrl,
     revokeUrl,
@@ -654,7 +896,12 @@ const MobileUtils = (() => {
     showToast,
     readFileAsArrayBuffer,
     readFileAsDataURL,
-    loadImageFromSrc
+    loadImageFromSrc,
+    isPasswordCancelledError,
+    promptPdfPassword,
+    openPdfJsWithPassword,
+    loadPdfLibWithPassword,
+    verifyAndUnlockPdfFile
   };
 })();
 

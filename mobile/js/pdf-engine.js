@@ -13,7 +13,7 @@ const MobilePdfEngine = (() => {
     const { scale, quality } = presets[qualityLevel] || presets.medium;
 
     const arrayBuffer = await MobileUtils.readFileAsArrayBuffer(file);
-    const pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+    const pdfDoc = await MobileUtils.openPdfJsWithPassword(arrayBuffer, file);
     const numPages = pdfDoc.numPages;
 
     const newPdfDoc = await PDFLib.PDFDocument.create();
@@ -75,7 +75,7 @@ const MobilePdfEngine = (() => {
 
       const file = files[fIdx];
       const arrayBuffer = await MobileUtils.readFileAsArrayBuffer(file);
-      const srcDoc = await PDFLib.PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
+      const srcDoc = await MobileUtils.loadPdfLibWithPassword(arrayBuffer, file);
       const copiedPages = await mergedDoc.copyPages(srcDoc, srcDoc.getPageIndices());
 
       copiedPages.forEach((page) => mergedDoc.addPage(page));
@@ -96,7 +96,7 @@ const MobilePdfEngine = (() => {
     if (!window.PDFLib) throw new Error('PDF-Lib is not loaded');
 
     const arrayBuffer = await MobileUtils.readFileAsArrayBuffer(file);
-    const srcDoc = await PDFLib.PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
+    const srcDoc = await MobileUtils.loadPdfLibWithPassword(arrayBuffer, file);
     const totalPages = srcDoc.getPageCount();
 
     if (mode === 'all') {
@@ -148,7 +148,7 @@ const MobilePdfEngine = (() => {
     }
 
     const arrayBuffer = await MobileUtils.readFileAsArrayBuffer(file);
-    const srcDoc = await PDFLib.PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
+    const srcDoc = await MobileUtils.loadPdfLibWithPassword(arrayBuffer, file);
     const totalPages = srcDoc.getPageCount();
 
     const validIndices = pageIndices.filter(idx => idx >= 0 && idx < totalPages);
@@ -175,7 +175,7 @@ const MobilePdfEngine = (() => {
     if (!window.pdfjsLib) throw new Error('PDF.js library is not loaded');
 
     const arrayBuffer = await MobileUtils.readFileAsArrayBuffer(file);
-    const pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+    const pdfDoc = await MobileUtils.openPdfJsWithPassword(arrayBuffer, file);
     const numPages = pdfDoc.numPages;
 
     const ext = format === 'image/png' ? 'png' : 'jpg';
@@ -252,7 +252,7 @@ const MobilePdfEngine = (() => {
     if (!window.pdfjsLib) throw new Error('PDF.js library is not loaded');
 
     const arrayBuffer = await MobileUtils.readFileAsArrayBuffer(file);
-    const pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+    const pdfDoc = await MobileUtils.openPdfJsWithPassword(arrayBuffer, file);
     const numPages = pdfDoc.numPages;
 
     const thumbnails = [];

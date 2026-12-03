@@ -69,7 +69,7 @@
                 </span>
                 <span class="ff-btn-upload-text">Upload a File</span>
               </button>
-              <input type="file" id="hero-universal-input" class="hidden" accept="*/*">
+              <input type="file" id="hero-universal-input" class="hidden" accept="*/*" multiple>
               <p class="ff-hero-meta">Maximum file size 20 MB</p>
             </div>
 
@@ -2382,6 +2382,35 @@
       </div>
     </div>
 
+    <div id="mobile-pdf-password-modal" class="mobile-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="mobile-pdf-pwd-title" style="z-index: 100050;">
+      <div class="mobile-modal-sheet" style="max-width: 440px; margin: auto; border-radius: 20px; border: 1px solid var(--border-color); width: calc(100% - 28px);">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+          <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
+            <div style="width: 36px; height: 36px; border-radius: 10px; background: rgba(255, 87, 51, 0.14); color: #ff5733; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <div style="min-width: 0;">
+              <div id="mobile-pdf-pwd-title" style="font-size: 1rem; font-weight: 800; color: var(--text-primary);">Password Protected PDF</div>
+              <div id="mobile-pdf-pwd-filename" style="font-size: 0.78rem; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">document.pdf</div>
+            </div>
+          </div>
+          <button type="button" id="mobile-pdf-pwd-close-btn" class="modal-close-btn" aria-label="Close">✕</button>
+        </div>
+        <div style="font-size: 0.84rem; color: var(--text-secondary); line-height: 1.4;">
+          This PDF is password-locked. Enter the password to unlock and open it cleanly on your device.
+        </div>
+        <div style="position: relative; display: flex; align-items: center;">
+          <input type="password" id="mobile-pdf-pwd-input" class="mobile-input" placeholder="Enter PDF password" autocomplete="off" style="padding-right: 68px; width: 100%;" />
+          <button type="button" id="mobile-pdf-pwd-toggle-btn" style="position: absolute; right: 8px; background: none; border: none; color: var(--color-primary-light, #ff5733); font-size: 0.78rem; font-weight: 700; padding: 6px 8px; cursor: pointer;">Show</button>
+        </div>
+        <div id="mobile-pdf-pwd-error" class="hidden" style="font-size: 0.8rem; color: #ef4444; font-weight: 600;"></div>
+        <div style="display: flex; gap: 10px; margin-top: 4px;">
+          <button type="button" id="mobile-pdf-pwd-cancel-btn" class="btn btn-secondary" style="flex: 1;">Cancel</button>
+          <button type="button" id="mobile-pdf-pwd-submit-btn" class="btn btn-primary" style="flex: 1.3;">Unlock &amp; Open</button>
+        </div>
+      </div>
+    </div>
+
     <div id="mobile-toast-container" class="mobile-toast-container" aria-live="polite"></div>
 
     <div id="ff-category-sheet-modal" class="ff-sheet-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ff-sheet-cat-title">
@@ -2833,9 +2862,12 @@
         if (modal) modal.classList.add('hidden');
       }
 
-      function handleUniversalUpload(file) {
-        if (!file) return;
-        uploadedFileStash = file;
+      function handleUniversalUpload(fileOrFiles) {
+        const files = (fileOrFiles instanceof FileList || Array.isArray(fileOrFiles))
+          ? Array.from(fileOrFiles).filter(Boolean)
+          : (fileOrFiles ? [fileOrFiles] : []);
+        if (files.length === 0) return;
+        uploadedFileStash = files;
 
         const modal = document.getElementById('ff-upload-sheet-modal');
         const titleEl = document.getElementById('ff-upload-sheet-title');
@@ -2845,19 +2877,32 @@
         if (!modal || !titleEl || !metaEl || !listEl) return;
         document.body.classList.add('modal-open');
 
-        const fname = file.name || 'file';
-        const ext = fname.split('.').pop().toLowerCase();
-        const fsizeStr = file.size ? (file.size > 1048576 ? (file.size / 1048576).toFixed(1) + ' MB' : Math.round(file.size / 1024) + ' KB') : '';
+        const firstFile = files[0];
+        const fname = files.length === 1 ? (firstFile.name || 'file') : `${files.length} files selected`;
+        const totalSize = files.reduce((sum, f) => sum + (f.size || 0), 0);
+        const fsizeStr = totalSize ? (totalSize > 1048576 ? (totalSize / 1048576).toFixed(1) + ' MB' : Math.round(totalSize / 1024) + ' KB') : '';
 
         titleEl.textContent = fname;
         metaEl.textContent = fsizeStr ? `${fsizeStr} • Select tool to process` : 'Select tool to process';
 
+        const isPdf = (f) => ((f.name || '').split('.').pop().toLowerCase() === 'pdf' || (f.type || '').toLowerCase() === 'application/pdf');
+        const isImg = (f) => (['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp', 'svg'].includes((f.name || '').split('.').pop().toLowerCase()) || (f.type || '').toLowerCase().startsWith('image/'));
+        const isZip = (f) => (['zip', 'rar', 'tar', 'gz', '7z'].includes((f.name || '').split('.').pop().toLowerCase()) || (f.type || '').toLowerCase().includes('zip'));
+
         let suggestedIds = [];
-        if (ext === 'pdf') {
-          suggestedIds = ['pdf-compressor', 'pdf-to-jpg', 'pdf-to-png', 'pdf-splitter', 'pdf-merger', 'pdf-page-extractor'];
-        } else if (['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp', 'svg'].includes(ext)) {
+        if (files.length > 1) {
+          if (files.every(isPdf)) {
+            suggestedIds = ['pdf-merger', 'download-all-zip', 'zip-creator', 'pdf-compressor', 'pdf-to-jpg', 'pdf-splitter'];
+          } else if (files.every(isImg)) {
+            suggestedIds = ['image-to-pdf', 'download-all-zip', 'zip-creator', 'image-compressor'];
+          } else {
+            suggestedIds = ['download-all-zip', 'zip-creator'];
+          }
+        } else if (isPdf(firstFile)) {
+          suggestedIds = ['pdf-compressor', 'pdf-to-jpg', 'pdf-to-png', 'pdf-splitter', 'pdf-page-extractor', 'pdf-merger'];
+        } else if (isImg(firstFile)) {
           suggestedIds = ['image-compressor', 'image-to-pdf', 'image-resizer', 'image-converter', 'jpg-to-png', 'png-to-jpg'];
-        } else if (['zip', 'rar', 'tar', 'gz', '7z'].includes(ext)) {
+        } else if (isZip(firstFile)) {
           suggestedIds = ['zip-extractor', 'download-all-zip'];
         } else {
           suggestedIds = ['download-all-zip', 'zip-creator', 'image-to-pdf'];
@@ -2893,8 +2938,12 @@
               const found = ALL_TOOLS_MAP.get(toolId);
               recordActivity(toolId, found ? found.name : toolId, fname);
 
-              stageFileInTool(toolId, uploadedFileStash);
-              window.location.hash = '#' + toolId;
+              if (window.MobileApp && typeof window.MobileApp.openToolWithFiles === 'function') {
+                window.MobileApp.openToolWithFiles(toolId, uploadedFileStash);
+              } else {
+                window.location.hash = '#' + toolId;
+                stageFileInTool(toolId, uploadedFileStash);
+              }
             }
           });
         });
@@ -2902,15 +2951,21 @@
         modal.classList.remove('hidden');
       }
 
-      function stageFileInTool(toolId, file) {
-        if (!file) return;
+      window.FileForgeHandleIncomingFiles = handleUniversalUpload;
+
+      function stageFileInTool(toolId, fileOrFiles) {
+        const files = (fileOrFiles instanceof FileList || Array.isArray(fileOrFiles))
+          ? Array.from(fileOrFiles).filter(Boolean)
+          : (fileOrFiles ? [fileOrFiles] : []);
+        if (files.length === 0) return;
         const input = document.getElementById(`input-${toolId}`);
         if (!input) return;
 
         try {
           if (window.DataTransfer) {
             const dt = new DataTransfer();
-            dt.items.add(file);
+            const allowMultiple = input.hasAttribute('multiple');
+            (allowMultiple ? files : [files[0]]).forEach(f => dt.items.add(f));
             input.files = dt.files;
             input.dispatchEvent(new Event('change', { bubbles: true }));
           }
@@ -3117,7 +3172,7 @@
           });
           heroInput.addEventListener('change', (e) => {
             if (e.target.files && e.target.files.length > 0) {
-              handleUniversalUpload(e.target.files[0]);
+              handleUniversalUpload(e.target.files.length === 1 ? e.target.files[0] : Array.from(e.target.files));
             }
           });
         }

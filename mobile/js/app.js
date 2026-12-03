@@ -151,6 +151,26 @@ const MobileApp = (() => {
     });
   }
 
+  async function preflightPdfFile(file) {
+    if (!file || !window.MobileUtils || typeof MobileUtils.verifyAndUnlockPdfFile !== 'function') return;
+    try {
+      const ok = await MobileUtils.verifyAndUnlockPdfFile(file);
+      if (!ok) {
+        MobileUtils.showToast('Locked PDF selected. You can unlock it when processing.', 'info');
+      }
+    } catch (err) {
+      // Non-password issues will be reported cleanly when running the tool
+    }
+  }
+
+  function handlePdfToolError(err, fallbackMsg) {
+    if (window.MobileUtils && typeof MobileUtils.isPasswordCancelledError === 'function' && MobileUtils.isPasswordCancelledError(err)) {
+      MobileUtils.showToast('PDF unlock cancelled', 'info');
+      return;
+    }
+    MobileUtils.showToast((err && err.message) ? err.message : fallbackMsg, 'error');
+  }
+
   function init() {
     initPreferences();
     renderToolCards();
@@ -160,6 +180,7 @@ const MobileApp = (() => {
     initExitModal();
 
     handleHashChange();
+    setTimeout(handleNativeIncomingFiles, 60);
   }
 
   function initPreferences() {
@@ -400,8 +421,14 @@ const MobileApp = (() => {
     window.scrollTo(0, 0);
   }
 
+  let preserveStagedToolOnce = null;
+  let readingNativeIncoming = false;
+
   function showToolView(toolId) {
-    if (toolId === 'qr-generator') {
+    const shouldPreserve = preserveStagedToolOnce === toolId;
+    if (shouldPreserve) {
+      preserveStagedToolOnce = null;
+    } else if (toolId === 'qr-generator') {
       resetToolState('qr-generator');
     } else if (isAndroidApp() || currentToolId !== toolId) {
       resetState(toolId);
@@ -418,6 +445,135 @@ const MobileApp = (() => {
       activeView.classList.remove('hidden');
     }
     window.scrollTo(0, 0);
+  }
+
+  function openToolWithFiles(toolId, filesOrFile) {
+    const files = Array.isArray(filesOrFile)
+      ? filesOrFile.filter(Boolean)
+      : (filesOrFile ? [filesOrFile] : []);
+
+    preserveStagedToolOnce = null;
+    showToolView(toolId);
+
+    if (files.length > 0) {
+      const input = document.getElementById(`input-${toolId}`);
+      if (input && typeof DataTransfer !== 'undefined') {
+        try {
+          const dt = new DataTransfer();
+          const allowMultiple = input.hasAttribute('multiple');
+          (allowMultiple ? files : [files[0]]).forEach(f => dt.items.add(f));
+          input.files = dt.files;
+          input.dispatchEvent(new Event('change', { bubbles: true }));
+        } catch (err) {
+          console.error('Failed to stage files into tool:', err);
+        }
+      }
+    }
+
+    preserveStagedToolOnce = toolId;
+    if (window.location.hash !== '#' + toolId) {
+      window.location.hash = '#' + toolId;
+    }
+    setTimeout(() => {
+      if (preserveStagedToolOnce === toolId) {
+        preserveStagedToolOnce = null;
+      }
+    }, 450);
+  }
+
+  function fallbackRouteNativeFiles(files) {
+    if (!files || files.length === 0) return;
+    const first = files[0];
+    const ext = (first.name || '').split('.').pop().toLowerCase();
+    const mime = (first.type || '').toLowerCase();
+    if (files.length > 1) {
+      if (files.every(f => f.name.toLowerCase().endsWith('.pdf') || f.type === 'application/pdf')) {
+        openToolWithFiles('pdf-merger', files);
+      } else if (files.every(f => (f.type || '').startsWith('image/'))) {
+        openToolWithFiles('image-to-pdf', files);
+      } else {
+        openToolWithFiles('zip-creator', files);
+      }
+      return;
+    }
+    if (ext === 'pdf' || mime === 'application/pdf') {
+      openToolWithFiles('pdf-compressor', [first]);
+    } else if (['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp', 'svg'].includes(ext) || mime.startsWith('image/')) {
+      openToolWithFiles('image-compressor', [first]);
+    } else if (ext === 'zip' || mime === 'application/zip') {
+      openToolWithFiles('zip-extractor', [first]);
+    } else {
+      openToolWithFiles('zip-creator', [first]);
+    }
+  }
+
+  async function handleNativeIncomingFiles() {
+    if (readingNativeIncoming) return;
+    if (!window.AndroidBridge || typeof window.AndroidBridge.getPendingSharedFilesMeta !== 'function') {
+      return;
+    }
+
+    let metaList = [];
+    try {
+      const raw = window.AndroidBridge.getPendingSharedFilesMeta();
+      metaList = raw ? JSON.parse(raw) : [];
+    } catch (e) {
+      metaList = [];
+    }
+    if (!Array.isArray(metaList) || metaList.length === 0) return;
+
+    readingNativeIncoming = true;
+    try {
+      const CHUNK_SIZE = 524288;
+      const reconstructedFiles = [];
+
+      for (const meta of metaList) {
+        const totalSize = Number(meta.size) || 0;
+        const chunks = [];
+        let offset = 0;
+
+        while (offset < totalSize) {
+          const len = Math.min(CHUNK_SIZE, totalSize - offset);
+          const b64 = window.AndroidBridge.readPendingSharedFileChunk(meta.index, offset, len);
+          if (!b64) break;
+
+          const bin = atob(b64);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) {
+            bytes[i] = bin.charCodeAt(i);
+          }
+          chunks.push(bytes);
+          offset += bytes.length;
+          if (bytes.length === 0) break;
+        }
+
+        const mime = meta.mimeType && meta.mimeType !== '*/*' ? meta.mimeType : 'application/octet-stream';
+        if (chunks.length > 0) {
+          reconstructedFiles.push(new File(chunks, meta.name || 'shared_file', {
+            type: mime,
+            lastModified: Date.now()
+          }));
+        }
+      }
+
+      if (typeof window.AndroidBridge.clearPendingSharedFiles === 'function') {
+        window.AndroidBridge.clearPendingSharedFiles();
+      }
+
+      if (reconstructedFiles.length > 0) {
+        MobileUtils.triggerHaptic('light');
+        if (typeof window.FileForgeHandleIncomingFiles === 'function') {
+          window.FileForgeHandleIncomingFiles(reconstructedFiles);
+        } else {
+          fallbackRouteNativeFiles(reconstructedFiles);
+        }
+      }
+    } catch (err) {
+      console.error('Native incoming file read error:', err);
+      MobileUtils.showToast('Unable to open incoming file', 'error');
+    } finally {
+      readingNativeIncoming = false;
+    }
   }
 
   function resetState(toolId) {
@@ -694,6 +850,7 @@ const MobileApp = (() => {
           box.classList.add('hidden');
           selectedSec.classList.remove('hidden');
           resultBox.classList.add('hidden');
+          preflightPdfFile(currentFile);
         }
       });
     }
@@ -723,7 +880,7 @@ const MobileApp = (() => {
           MobileUtils.triggerHaptic('success');
           MobileUtils.showToast('PDF Compressed successfully!', 'success');
         } catch (err) {
-          MobileUtils.showToast(err.message || 'PDF Compression failed', 'error');
+          handlePdfToolError(err, 'PDF Compression failed');
         } finally {
           actionBtn.disabled = false;
           actionBtn.textContent = 'Compress PDF';
@@ -2325,6 +2482,7 @@ const MobileApp = (() => {
           box.classList.add('hidden');
           selectedSec.classList.remove('hidden');
           resultBox.classList.add('hidden');
+          preflightPdfFile(currentFile);
         }
       });
     }
@@ -2368,7 +2526,7 @@ const MobileApp = (() => {
           MobileUtils.triggerHaptic('success');
           MobileUtils.showToast(`Converted ${convertedImages.length} pages!`, 'success');
         } catch (err) {
-          MobileUtils.showToast(err.message || 'Conversion failed', 'error');
+          handlePdfToolError(err, 'Conversion failed');
         } finally {
           actionBtn.disabled = false;
           actionBtn.textContent = 'Convert Pages';
@@ -3049,12 +3207,16 @@ const MobileApp = (() => {
     }
 
     if (input) {
-      input.addEventListener('change', () => {
+      input.addEventListener('change', async () => {
         if (input.files && input.files.length > 0) {
           MobileUtils.triggerHaptic('light');
-          Array.from(input.files).forEach(f => pdfFiles.push(f));
+          const added = Array.from(input.files);
+          added.forEach(f => pdfFiles.push(f));
           renderList();
           input.value = '';
+          for (const f of added) {
+            await preflightPdfFile(f);
+          }
         }
       });
     }
@@ -3073,7 +3235,7 @@ const MobileApp = (() => {
           MobileUtils.triggerHaptic('success');
           MobileUtils.showToast('PDFs merged successfully!', 'success');
         } catch (err) {
-          MobileUtils.showToast(err.message || 'Merge failed', 'error');
+          handlePdfToolError(err, 'Merge failed');
         } finally {
           actionBtn.disabled = false;
           actionBtn.textContent = 'Merge PDFs';
@@ -3142,6 +3304,7 @@ const MobileApp = (() => {
           box.classList.add('hidden');
           selectedSec.classList.remove('hidden');
           resultBox.classList.add('hidden');
+          preflightPdfFile(currentFile);
         }
       });
     }
@@ -3160,7 +3323,7 @@ const MobileApp = (() => {
           MobileUtils.triggerHaptic('success');
           MobileUtils.showToast(`Extracted ${splitResult.pageCount} pages!`, 'success');
         } catch (err) {
-          MobileUtils.showToast(err.message || 'Split failed', 'error');
+          handlePdfToolError(err, 'Split failed');
         } finally {
           actionBtn.disabled = false;
           actionBtn.textContent = 'Split PDF';
@@ -3220,6 +3383,52 @@ const MobileApp = (() => {
 
     bindFileTrigger(box, input);
 
+    async function renderExtractorThumbnails() {
+      if (!thumbGrid || !currentFile) return;
+      thumbGrid.innerHTML = '<div class="mobile-loading">Loading page thumbnails...</div>';
+      try {
+        const thumbs = await MobilePdfEngine.loadPdfThumbnails(currentFile);
+        thumbGrid.innerHTML = thumbs.map((t, idx) => `
+          <div class="mobile-thumb-card" data-idx="${idx}">
+            <img src="${t.dataUrl}" alt="Page ${t.pageNumber}" />
+            <div class="thumb-badge">${t.pageNumber}</div>
+          </div>
+        `).join('');
+
+        thumbGrid.querySelectorAll('.mobile-thumb-card').forEach(card => {
+          card.addEventListener('click', () => {
+            MobileUtils.triggerHaptic('light');
+            const idx = parseInt(card.dataset.idx, 10);
+            if (selectedIndices.has(idx)) {
+              selectedIndices.delete(idx);
+              card.classList.remove('selected');
+            } else {
+              selectedIndices.add(idx);
+              card.classList.add('selected');
+            }
+            if (actionBtn) {
+              actionBtn.disabled = selectedIndices.size === 0;
+              actionBtn.textContent = `Extract (${selectedIndices.size}) Pages`;
+            }
+          });
+        });
+      } catch (e) {
+        if (MobileUtils.isPasswordCancelledError && MobileUtils.isPasswordCancelledError(e)) {
+          thumbGrid.innerHTML = `
+            <div class="mobile-error" style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px;text-align:center;">
+              <span>This PDF is password protected.</span>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-retry-unlock-extractor">Enter Password to Open</button>
+            </div>`;
+          const retryBtn = document.getElementById('btn-retry-unlock-extractor');
+          if (retryBtn) {
+            retryBtn.addEventListener('click', () => renderExtractorThumbnails());
+          }
+        } else {
+          thumbGrid.innerHTML = '<div class="mobile-error">Failed to load thumbnails.</div>';
+        }
+      }
+    }
+
     if (input) {
       input.addEventListener('change', async () => {
         if (input.files && input.files[0]) {
@@ -3229,39 +3438,7 @@ const MobileApp = (() => {
           box.classList.add('hidden');
           selectedSec.classList.remove('hidden');
           resultBox.classList.add('hidden');
-
-          if (thumbGrid) {
-            thumbGrid.innerHTML = '<div class="mobile-loading">Loading page thumbnails...</div>';
-            try {
-              const thumbs = await MobilePdfEngine.loadPdfThumbnails(currentFile);
-              thumbGrid.innerHTML = thumbs.map((t, idx) => `
-                <div class="mobile-thumb-card" data-idx="${idx}">
-                  <img src="${t.dataUrl}" alt="Page ${t.pageNumber}" />
-                  <div class="thumb-badge">${t.pageNumber}</div>
-                </div>
-              `).join('');
-
-              thumbGrid.querySelectorAll('.mobile-thumb-card').forEach(card => {
-                card.addEventListener('click', () => {
-                  MobileUtils.triggerHaptic('light');
-                  const idx = parseInt(card.dataset.idx, 10);
-                  if (selectedIndices.has(idx)) {
-                    selectedIndices.delete(idx);
-                    card.classList.remove('selected');
-                  } else {
-                    selectedIndices.add(idx);
-                    card.classList.add('selected');
-                  }
-                  if (actionBtn) {
-                    actionBtn.disabled = selectedIndices.size === 0;
-                    actionBtn.textContent = `Extract (${selectedIndices.size}) Pages`;
-                  }
-                });
-              });
-            } catch (e) {
-              thumbGrid.innerHTML = '<div class="mobile-error">Failed to load thumbnails.</div>';
-            }
-          }
+          await renderExtractorThumbnails();
         }
       });
     }
@@ -3302,7 +3479,7 @@ const MobileApp = (() => {
           MobileUtils.triggerHaptic('success');
           MobileUtils.showToast(`Extracted ${extractedResult.pageCount} pages into PDF!`, 'success');
         } catch (err) {
-          MobileUtils.showToast(err.message || 'Extraction failed', 'error');
+          handlePdfToolError(err, 'Extraction failed');
         } finally {
           actionBtn.disabled = false;
           actionBtn.textContent = `Extract (${selectedIndices.size}) Pages`;
@@ -3682,6 +3859,21 @@ const MobileApp = (() => {
       return true;
     }
 
+    const pwdModal = document.getElementById('mobile-pdf-password-modal');
+    if (pwdModal && !pwdModal.classList.contains('hidden')) {
+      const cancelPwdBtn = document.getElementById('mobile-pdf-pwd-cancel-btn');
+      if (cancelPwdBtn) cancelPwdBtn.click();
+      else pwdModal.classList.add('hidden');
+      return true;
+    }
+
+    const openSheet = document.querySelector('.ff-sheet-backdrop:not(.hidden)');
+    if (openSheet) {
+      openSheet.classList.add('hidden');
+      document.body.classList.remove('modal-open');
+      return true;
+    }
+
     if (isExitModalOpen()) {
       hideExitModal();
       return true;
@@ -3745,9 +3937,15 @@ const MobileApp = (() => {
     showToolView,
     showSettingsView,
     resetState,
+    openToolWithFiles,
+    handleNativeIncomingFiles,
     handleAndroidBack
   };
 })();
+
+if (typeof window !== 'undefined') {
+  window.MobileApp = MobileApp;
+}
 
 document.addEventListener('DOMContentLoaded', () => {
   if (window.pdfjsLib) {
