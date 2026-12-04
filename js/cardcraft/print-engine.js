@@ -17,6 +17,55 @@ window.CardCraftPrint = (function () {
     pixelHeight: 638
   };
 
+  function canvasToPngBlob(canvas) {
+    return new Promise((resolve, reject) => {
+      if (typeof canvas.toBlob === 'function') {
+        canvas.toBlob((blob) => {
+          if (blob) {
+            resolve(blob);
+            return;
+          }
+          reject(new Error('Failed to encode PNG image.'));
+        }, 'image/png');
+        return;
+      }
+      try {
+        const dataUrl = canvas.toDataURL('image/png');
+        const byteString = atob(dataUrl.split(',')[1]);
+        const bytes = new Uint8Array(byteString.length);
+        for (let i = 0; i < byteString.length; i++) {
+          bytes[i] = byteString.charCodeAt(i);
+        }
+        resolve(new Blob([bytes], { type: 'image/png' }));
+      } catch (err) {
+        reject(err);
+      }
+    });
+  }
+
+  function deliverPdfDownload(doc, fileName) {
+    if (window.Utils && typeof window.Utils.downloadBlob === 'function') {
+      const pdfBlob = doc.output('blob');
+      window.Utils.downloadBlob(pdfBlob, fileName, 'application/pdf');
+      return;
+    }
+    doc.save(fileName);
+  }
+
+  async function deliverPngDownload(canvas, fileName) {
+    if (window.Utils && typeof window.Utils.downloadBlob === 'function') {
+      const pngBlob = await canvasToPngBlob(canvas);
+      window.Utils.downloadBlob(pngBlob, fileName, 'image/png');
+      return;
+    }
+    const link = document.createElement('a');
+    link.download = fileName;
+    link.href = canvas.toDataURL('image/png');
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+
   class PVCPrintEngine {
     constructor(options = {}) {
       this.stageElement = options.stageElement || document.getElementById('pvc-cards-stage');
@@ -237,7 +286,7 @@ window.CardCraftPrint = (function () {
       doc.addImage(backData, 'PNG', 0, 0, w, h, undefined, 'FAST');
 
       const fileName = `${filenamePrefix}_pvc_both_sides_cr80.pdf`;
-      doc.save(fileName);
+      deliverPdfDownload(doc, fileName);
       return fileName;
     }
 
@@ -279,7 +328,7 @@ window.CardCraftPrint = (function () {
       doc.addImage(backData, 'PNG', backX, cardY, cardW, cardH, undefined, 'FAST');
 
       const fileName = filenamePrefix ? `${filenamePrefix}_A4_Front_Back.pdf` : 'FileForge_A4_PVC_Front_Back.pdf';
-      doc.save(fileName);
+      deliverPdfDownload(doc, fileName);
       return fileName;
     }
 
@@ -307,7 +356,7 @@ window.CardCraftPrint = (function () {
       doc.addImage(frontData, 'PNG', 0, 0, w, h, undefined, 'FAST');
 
       const fileName = `${filenamePrefix}_pvc_front_cr80.pdf`;
-      doc.save(fileName);
+      deliverPdfDownload(doc, fileName);
       return fileName;
     }
 
@@ -335,36 +384,28 @@ window.CardCraftPrint = (function () {
       doc.addImage(backData, 'PNG', 0, 0, w, h, undefined, 'FAST');
 
       const fileName = `${filenamePrefix}_pvc_back_cr80.pdf`;
-      doc.save(fileName);
+      deliverPdfDownload(doc, fileName);
       return fileName;
     }
 
-    downloadFrontPng(filenamePrefix = 'card') {
+    async downloadFrontPng(filenamePrefix = 'card') {
       if (!this.frontCanvas) {
         throw new Error('Front side card has not been extracted.');
       }
       const highRes = this.getHighResCanvas('front');
-      const link = document.createElement('a');
-      link.download = `${filenamePrefix}_pvc_front_300dpi.png`;
-      link.href = highRes.toDataURL('image/png');
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      return link.download;
+      const fileName = `${filenamePrefix}_pvc_front_300dpi.png`;
+      await deliverPngDownload(highRes, fileName);
+      return fileName;
     }
 
-    downloadBackPng(filenamePrefix = 'card') {
+    async downloadBackPng(filenamePrefix = 'card') {
       if (!this.backCanvas) {
         throw new Error('Back side card has not been extracted.');
       }
       const highRes = this.getHighResCanvas('back');
-      const link = document.createElement('a');
-      link.download = `${filenamePrefix}_pvc_back_300dpi.png`;
-      link.href = highRes.toDataURL('image/png');
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      return link.download;
+      const fileName = `${filenamePrefix}_pvc_back_300dpi.png`;
+      await deliverPngDownload(highRes, fileName);
+      return fileName;
     }
 
     printNow() {
