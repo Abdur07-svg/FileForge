@@ -357,6 +357,10 @@ const MobileApp = (() => {
       hideExitModal();
     }
 
+    if (currentToolId && hash === currentToolId) {
+      return;
+    }
+
     if (!hash || hash === 'home') {
       showHomeView();
     } else if (hash === 'settings') {
@@ -434,13 +438,14 @@ const MobileApp = (() => {
   let preserveStagedToolOnce = null;
   let readingNativeIncoming = false;
 
-  function showToolView(toolId) {
-    const shouldPreserve = preserveStagedToolOnce === toolId;
+  function showToolView(toolId, options = {}) {
+    const forceReset = Boolean(options && options.forceReset);
+    const shouldPreserve = !forceReset && preserveStagedToolOnce === toolId;
     if (shouldPreserve) {
       preserveStagedToolOnce = null;
     } else if (toolId === 'qr-generator') {
       resetToolState('qr-generator');
-    } else if (isAndroidApp() || currentToolId !== toolId) {
+    } else if (forceReset || isAndroidApp() || currentToolId !== toolId) {
       resetState(toolId);
     }
     currentToolId = toolId;
@@ -463,7 +468,7 @@ const MobileApp = (() => {
       : (filesOrFile ? [filesOrFile] : []);
 
     preserveStagedToolOnce = null;
-    showToolView(toolId);
+    showToolView(toolId, { forceReset: true });
 
     if (files.length > 0) {
       if (typeof toolFileOpeners[toolId] === 'function') {
@@ -1059,12 +1064,12 @@ const MobileApp = (() => {
       currentFile = null;
       zoomScale = 1.0;
       if (input) input.value = '';
-      if (titleEl) titleEl.textContent = 'Document.pdf';
-      if (metaEl) metaEl.textContent = 'Loading PDF...';
+      if (titleEl) titleEl.textContent = 'PDF Document';
+      if (metaEl) metaEl.textContent = '';
       if (zoomLabelEl) zoomLabelEl.textContent = '100%';
       if (pagesEl) pagesEl.innerHTML = '';
       if (box) box.classList.add('hidden');
-      if (selectedSec) selectedSec.classList.remove('hidden');
+      if (selectedSec) selectedSec.classList.add('hidden');
     }
 
     registerToolOpener('pdf-viewer', (files) => {
