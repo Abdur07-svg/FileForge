@@ -628,11 +628,19 @@
                 <div id="meta-pdf-viewer" class="mpv-meta-text">Loading PDF...</div>
               </div>
               <div class="mpv-zoom-controls">
-                <button type="button" id="zoom-out-pdf-viewer" class="btn btn-xs btn-secondary" aria-label="Zoom out">-</button>
-                <span id="zoom-label-pdf-viewer" class="mpv-zoom-label">100%</span>
-                <button type="button" id="zoom-in-pdf-viewer" class="btn btn-xs btn-secondary" aria-label="Zoom in">+</button>
+                <button type="button" id="search-toggle-pdf-viewer" class="btn btn-xs btn-secondary mpv-icon-btn" aria-label="Search inside PDF" title="Search">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                </button>
                 <button type="button" id="change-pdf-viewer" class="btn btn-xs btn-secondary">Change</button>
               </div>
+            </div>
+
+            <div id="search-bar-pdf-viewer" class="mpv-search-bar hidden">
+              <input type="search" id="search-input-pdf-viewer" class="mobile-input mpv-search-input" placeholder="Search text in PDF..." autocomplete="off" />
+              <span id="search-count-pdf-viewer" class="mpv-search-count">0/0</span>
+              <button type="button" id="search-prev-pdf-viewer" class="btn btn-xs btn-secondary" aria-label="Previous match" disabled>&uarr;</button>
+              <button type="button" id="search-next-pdf-viewer" class="btn btn-xs btn-secondary" aria-label="Next match" disabled>&darr;</button>
+              <button type="button" id="search-close-pdf-viewer" class="btn btn-xs btn-secondary" aria-label="Close search">&times;</button>
             </div>
 
             <div id="stage-pdf-viewer" class="mpv-pages-stage">

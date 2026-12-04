@@ -331,6 +331,15 @@ const MobileApp = (() => {
       btn.addEventListener('click', (e) => {
         e.preventDefault();
         MobileUtils.triggerHaptic('light');
+        if (currentToolId === 'pdf-viewer' && launchedFromExternalNativePdf) {
+          resetState('pdf-viewer');
+          launchedFromExternalNativePdf = false;
+          currentToolId = null;
+          if (window.AndroidBridge && typeof window.AndroidBridge.closeApp === 'function') {
+            window.AndroidBridge.closeApp();
+            return;
+          }
+        }
         if (isAndroidApp() && currentToolId) {
           resetState(currentToolId);
         }
@@ -437,6 +446,7 @@ const MobileApp = (() => {
 
   let preserveStagedToolOnce = null;
   let readingNativeIncoming = false;
+  let launchedFromExternalNativePdf = false;
 
   function showToolView(toolId, options = {}) {
     const forceReset = Boolean(options && options.forceReset);
@@ -467,6 +477,9 @@ const MobileApp = (() => {
       ? filesOrFile.filter(Boolean)
       : (filesOrFile ? [filesOrFile] : []);
 
+    if (toolId !== 'pdf-viewer') {
+      launchedFromExternalNativePdf = false;
+    }
     preserveStagedToolOnce = null;
     showToolView(toolId, { forceReset: true });
 
@@ -618,6 +631,7 @@ const MobileApp = (() => {
           ((first.type || '').toLowerCase() === 'application/pdf')
         );
         if (isSinglePdf) {
+          launchedFromExternalNativePdf = true;
           openToolWithFiles('pdf-viewer', reconstructedFiles);
         } else if (typeof window.FileForgeHandleIncomingFiles === 'function') {
           window.FileForgeHandleIncomingFiles(reconstructedFiles);
@@ -883,9 +897,13 @@ const MobileApp = (() => {
     const selectedSec = document.getElementById('selected-pdf-viewer');
     const titleEl = document.getElementById('title-pdf-viewer');
     const metaEl = document.getElementById('meta-pdf-viewer');
-    const zoomOutBtn = document.getElementById('zoom-out-pdf-viewer');
-    const zoomInBtn = document.getElementById('zoom-in-pdf-viewer');
-    const zoomLabelEl = document.getElementById('zoom-label-pdf-viewer');
+    const searchToggleBtn = document.getElementById('search-toggle-pdf-viewer');
+    const searchBarEl = document.getElementById('search-bar-pdf-viewer');
+    const searchInputEl = document.getElementById('search-input-pdf-viewer');
+    const searchCountEl = document.getElementById('search-count-pdf-viewer');
+    const searchPrevBtn = document.getElementById('search-prev-pdf-viewer');
+    const searchNextBtn = document.getElementById('search-next-pdf-viewer');
+    const searchCloseBtn = document.getElementById('search-close-pdf-viewer');
     const stageEl = document.getElementById('stage-pdf-viewer');
     const pagesEl = document.getElementById('pages-pdf-viewer');
     const footerEl = document.getElementById('footer-pdf-viewer');
@@ -893,14 +911,38 @@ const MobileApp = (() => {
     let currentFile = null;
     let activePdfDoc = null;
     let zoomScale = 1.0;
+    let renderedMaxScale = 1.5;
     let renderToken = 0;
     let basePageWidth = 320;
+    let pageCache = [];
+    let searchMatches = [];
+    let activeMatchIdx = -1;
+    let searchDebounceTimer = null;
 
     bindFileTrigger(box, input);
     bindFileTrigger(changeBtn, input);
 
+    function clearSearchHighlights() {
+      searchMatches = [];
+      activeMatchIdx = -1;
+      if (pagesEl) {
+        pagesEl.querySelectorAll('.mpv-text-highlights').forEach(layer => {
+          layer.innerHTML = '';
+        });
+      }
+      if (searchCountEl) searchCountEl.textContent = '0/0';
+      if (searchPrevBtn) searchPrevBtn.disabled = true;
+      if (searchNextBtn) searchNextBtn.disabled = true;
+    }
+
     function destroyActivePdf() {
       renderToken++;
+      if (searchDebounceTimer) {
+        clearTimeout(searchDebounceTimer);
+        searchDebounceTimer = null;
+      }
+      pageCache = [];
+      clearSearchHighlights();
       if (activePdfDoc) {
         try { activePdfDoc.destroy(); } catch (e) {}
         activePdfDoc = null;
@@ -908,12 +950,139 @@ const MobileApp = (() => {
     }
 
     function applyZoomToRenderedCards() {
-      if (zoomLabelEl) zoomLabelEl.textContent = `${Math.round(zoomScale * 100)}%`;
       if (!pagesEl) return;
       const targetWidth = Math.round(basePageWidth * zoomScale);
       pagesEl.querySelectorAll('.mpv-page-card').forEach(card => {
         card.style.width = `${targetWidth}px`;
       });
+    }
+
+    function updateActiveMatchFocus() {
+      const total = searchMatches.length;
+      if (searchCountEl) {
+        searchCountEl.textContent = total > 0 ? `${activeMatchIdx + 1}/${total}` : '0/0';
+      }
+      if (searchPrevBtn) searchPrevBtn.disabled = total === 0;
+      if (searchNextBtn) searchNextBtn.disabled = total === 0;
+
+      searchMatches.forEach((m, idx) => {
+        if (m.el) {
+          m.el.classList.toggle('active', idx === activeMatchIdx);
+        }
+      });
+
+      const currentMatch = searchMatches[activeMatchIdx];
+      if (currentMatch && currentMatch.el && typeof currentMatch.el.scrollIntoView === 'function') {
+        try {
+          currentMatch.el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'smooth' });
+        } catch (e) {
+          currentMatch.el.scrollIntoView();
+        }
+      }
+    }
+
+    async function runPdfSearch(rawQuery) {
+      clearSearchHighlights();
+      const query = (rawQuery || '').trim().toLowerCase();
+      if (!query || !activePdfDoc) return;
+
+      const token = renderToken;
+      for (let p = 1; p <= activePdfDoc.numPages; p++) {
+        if (token !== renderToken || !activePdfDoc) return;
+        const entry = pageCache[p - 1];
+        if (!entry || !entry.highlightLayer) continue;
+
+        if (!entry.textContent) {
+          try {
+            const page = entry.page || await activePdfDoc.getPage(p);
+            entry.page = page;
+            if (!entry.viewport1x) entry.viewport1x = page.getViewport({ scale: 1.0 });
+            entry.textContent = await page.getTextContent();
+          } catch (e) {
+            continue;
+          }
+        }
+        if (token !== renderToken || !activePdfDoc) return;
+
+        const vp = entry.viewport1x;
+        const items = (entry.textContent && Array.isArray(entry.textContent.items)) ? entry.textContent.items : [];
+        items.forEach(item => {
+          const text = item && typeof item.str === 'string' ? item.str : '';
+          if (!text) return;
+          const lower = text.toLowerCase();
+          let from = 0;
+          while (from < lower.length) {
+            const pos = lower.indexOf(query, from);
+            if (pos === -1) break;
+            const endPos = pos + query.length;
+            const len = Math.max(1, text.length);
+            const tr = Array.isArray(item.transform) ? item.transform : [1, 0, 0, 12, 0, 0];
+            const tx = tr[4] || 0;
+            const ty = tr[5] || 0;
+            const h = Math.max(8, Math.hypot(tr[2] || 0, tr[3] || 0) || item.height || 10);
+            const w = Math.max(4, item.width || 0);
+            const startX = tx + w * (pos / len);
+            const endX = tx + w * (endPos / len);
+
+            let vx1 = startX, vy1 = ty, vx2 = endX, vy2 = ty + h;
+            if (vp && typeof vp.convertToViewportPoint === 'function') {
+              const p1 = vp.convertToViewportPoint(startX, ty);
+              const p2 = vp.convertToViewportPoint(endX, ty + h * 1.05);
+              vx1 = p1[0]; vy1 = p1[1];
+              vx2 = p2[0]; vy2 = p2[1];
+            }
+
+            const vpW = Math.max(1, (vp && vp.width) || 595);
+            const vpH = Math.max(1, (vp && vp.height) || 842);
+            const leftPct = Math.max(0, Math.min(99, (Math.min(vx1, vx2) / vpW) * 100));
+            const topPct = Math.max(0, Math.min(99, (Math.min(vy1, vy2) / vpH) * 100));
+            const widthPct = Math.max(1.2, Math.min(100 - leftPct, (Math.abs(vx2 - vx1) / vpW) * 100));
+            const heightPct = Math.max(1.4, Math.min(100 - topPct, (Math.abs(vy2 - vy1) / vpH) * 100));
+
+            const mark = document.createElement('div');
+            mark.className = 'mpv-search-hit';
+            mark.style.left = `${leftPct.toFixed(3)}%`;
+            mark.style.top = `${topPct.toFixed(3)}%`;
+            mark.style.width = `${widthPct.toFixed(3)}%`;
+            mark.style.height = `${heightPct.toFixed(3)}%`;
+            entry.highlightLayer.appendChild(mark);
+            searchMatches.push({ pageNum: p, el: mark });
+
+            from = endPos;
+          }
+        });
+      }
+
+      if (searchMatches.length > 0) {
+        activeMatchIdx = 0;
+      }
+      updateActiveMatchFocus();
+    }
+
+    async function rerenderVisibleResolutionIfNeeded() {
+      if (!activePdfDoc || zoomScale <= renderedMaxScale + 0.15) return;
+      const targetRenderScale = Math.min(3.0, zoomScale);
+      renderedMaxScale = targetRenderScale;
+      const token = renderToken;
+      const dpr = Math.min((window.devicePixelRatio || 1.5), 2.5);
+      for (let p = 1; p <= activePdfDoc.numPages; p++) {
+        if (token !== renderToken || !activePdfDoc) return;
+        const entry = pageCache[p - 1];
+        if (!entry || !entry.canvas || !entry.viewport1x) continue;
+        try {
+          const page = entry.page || await activePdfDoc.getPage(p);
+          if (token !== renderToken || !activePdfDoc) return;
+          const renderScale = (basePageWidth / Math.max(1, entry.viewport1x.width)) * targetRenderScale * dpr;
+          const viewport = page.getViewport({ scale: renderScale });
+          entry.canvas.width = Math.max(1, Math.floor(viewport.width));
+          entry.canvas.height = Math.max(1, Math.floor(viewport.height));
+          const ctx = entry.canvas.getContext('2d');
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, entry.canvas.width, entry.canvas.height);
+          await page.render({ canvasContext: ctx, viewport }).promise;
+          await new Promise(r => setTimeout(r, 0));
+        } catch (err) {}
+      }
     }
 
     async function renderPages() {
@@ -922,24 +1091,35 @@ const MobileApp = (() => {
       const total = activePdfDoc.numPages;
       const availWidth = stageEl && stageEl.clientWidth ? Math.max(250, stageEl.clientWidth - 22) : 320;
       basePageWidth = availWidth;
+      renderedMaxScale = 1.5;
+      pageCache = [];
 
       pagesEl.innerHTML = '';
-      const canvases = [];
       for (let p = 1; p <= total; p++) {
         const card = document.createElement('div');
         card.className = 'mpv-page-card';
         card.style.width = `${Math.round(basePageWidth * zoomScale)}px`;
 
+        const surface = document.createElement('div');
+        surface.className = 'mpv-page-surface';
+
         const canvas = document.createElement('canvas');
         canvas.className = 'mpv-page-canvas';
+
+        const highlightLayer = document.createElement('div');
+        highlightLayer.className = 'mpv-text-highlights';
+
+        surface.appendChild(canvas);
+        surface.appendChild(highlightLayer);
+
         const footer = document.createElement('div');
         footer.className = 'mpv-page-footer';
         footer.textContent = `Page ${p} of ${total}`;
 
-        card.appendChild(canvas);
+        card.appendChild(surface);
         card.appendChild(footer);
         pagesEl.appendChild(card);
-        canvases.push(canvas);
+        pageCache.push({ card, canvas, highlightLayer, page: null, viewport1x: null, textContent: null });
       }
 
       const dpr = Math.min((window.devicePixelRatio || 1.5), 2.5);
@@ -949,17 +1129,20 @@ const MobileApp = (() => {
           const page = await activePdfDoc.getPage(p);
           if (token !== renderToken || !activePdfDoc) return;
           const unscaledViewport = page.getViewport({ scale: 1.0 });
-          const renderScale = (basePageWidth / Math.max(1, unscaledViewport.width)) * Math.max(zoomScale, 1.5) * dpr;
+          const renderScale = (basePageWidth / Math.max(1, unscaledViewport.width)) * Math.max(zoomScale, renderedMaxScale) * dpr;
           const viewport = page.getViewport({ scale: renderScale });
 
-          const canvas = canvases[p - 1];
-          if (!canvas) continue;
-          canvas.width = Math.max(1, Math.floor(viewport.width));
-          canvas.height = Math.max(1, Math.floor(viewport.height));
+          const entry = pageCache[p - 1];
+          if (!entry || !entry.canvas) continue;
+          entry.page = page;
+          entry.viewport1x = unscaledViewport;
 
-          const ctx = canvas.getContext('2d');
+          entry.canvas.width = Math.max(1, Math.floor(viewport.width));
+          entry.canvas.height = Math.max(1, Math.floor(viewport.height));
+
+          const ctx = entry.canvas.getContext('2d');
           ctx.fillStyle = '#FFFFFF';
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.fillRect(0, 0, entry.canvas.width, entry.canvas.height);
 
           await page.render({ canvasContext: ctx, viewport }).promise;
           await new Promise(r => setTimeout(r, 0));
@@ -975,11 +1158,12 @@ const MobileApp = (() => {
       currentFile = file;
       zoomScale = 1.0;
 
-      if (titleEl) titleEl.textContent = file.name || 'Document.pdf';
+      if (titleEl) titleEl.textContent = file.name || 'PDF Document';
       if (box) box.classList.add('hidden');
       if (selectedSec) selectedSec.classList.remove('hidden');
       if (metaEl) metaEl.textContent = `Opening • ${MobileUtils.formatBytes(file.size)}`;
-      if (zoomLabelEl) zoomLabelEl.textContent = '100%';
+      if (searchBarEl) searchBarEl.classList.add('hidden');
+      if (searchInputEl) searchInputEl.value = '';
       if (pagesEl) pagesEl.innerHTML = '<div class="mobile-loading">Opening PDF pages...</div>';
 
       const loadToken = renderToken;
@@ -1024,27 +1208,117 @@ const MobileApp = (() => {
       input.addEventListener('change', () => {
         if (input.files && input.files[0]) {
           MobileUtils.triggerHaptic('light');
+          launchedFromExternalNativePdf = false;
           loadViewerFile(input.files[0]);
         }
       });
     }
 
-    if (zoomOutBtn) {
-      zoomOutBtn.addEventListener('click', () => {
-        if (!activePdfDoc) return;
+    if (searchToggleBtn && searchBarEl) {
+      searchToggleBtn.addEventListener('click', () => {
         MobileUtils.triggerHaptic('light');
-        zoomScale = Math.max(0.75, Math.round((zoomScale - 0.25) * 100) / 100);
-        applyZoomToRenderedCards();
+        const opening = searchBarEl.classList.contains('hidden');
+        searchBarEl.classList.toggle('hidden', !opening);
+        if (opening && searchInputEl) {
+          setTimeout(() => searchInputEl.focus(), 40);
+        } else {
+          if (searchInputEl) searchInputEl.value = '';
+          clearSearchHighlights();
+        }
       });
     }
 
-    if (zoomInBtn) {
-      zoomInBtn.addEventListener('click', () => {
-        if (!activePdfDoc) return;
+    if (searchCloseBtn && searchBarEl) {
+      searchCloseBtn.addEventListener('click', () => {
         MobileUtils.triggerHaptic('light');
-        zoomScale = Math.min(2.5, Math.round((zoomScale + 0.25) * 100) / 100);
-        applyZoomToRenderedCards();
+        searchBarEl.classList.add('hidden');
+        if (searchInputEl) searchInputEl.value = '';
+        clearSearchHighlights();
       });
+    }
+
+    if (searchInputEl) {
+      searchInputEl.addEventListener('input', () => {
+        if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
+        searchDebounceTimer = setTimeout(() => {
+          runPdfSearch(searchInputEl.value);
+        }, 220);
+      });
+      searchInputEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          if (searchMatches.length > 0) {
+            activeMatchIdx = (activeMatchIdx + 1) % searchMatches.length;
+            updateActiveMatchFocus();
+          } else {
+            runPdfSearch(searchInputEl.value);
+          }
+        }
+      });
+    }
+
+    if (searchPrevBtn) {
+      searchPrevBtn.addEventListener('click', () => {
+        if (searchMatches.length === 0) return;
+        MobileUtils.triggerHaptic('light');
+        activeMatchIdx = (activeMatchIdx - 1 + searchMatches.length) % searchMatches.length;
+        updateActiveMatchFocus();
+      });
+    }
+
+    if (searchNextBtn) {
+      searchNextBtn.addEventListener('click', () => {
+        if (searchMatches.length === 0) return;
+        MobileUtils.triggerHaptic('light');
+        activeMatchIdx = (activeMatchIdx + 1) % searchMatches.length;
+        updateActiveMatchFocus();
+      });
+    }
+
+    // Two-finger pinch zoom with strict zoom-out limit at 1.0x (100% fit width)
+    let isPinching = false;
+    let pinchStartDist = 0;
+    let pinchStartScale = 1.0;
+
+    if (stageEl) {
+      stageEl.addEventListener('touchstart', (e) => {
+        if (e.touches && e.touches.length === 2 && activePdfDoc) {
+          isPinching = true;
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          pinchStartDist = Math.max(1, Math.hypot(dx, dy));
+          pinchStartScale = zoomScale;
+        }
+      }, { passive: true });
+
+      stageEl.addEventListener('touchmove', (e) => {
+        if (!isPinching || !e.touches || e.touches.length !== 2) return;
+        e.preventDefault();
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        const dist = Math.hypot(dx, dy);
+        const ratio = dist / pinchStartDist;
+        const nextScale = Math.max(1.0, Math.min(3.0, pinchStartScale * ratio));
+        if (Math.abs(nextScale - zoomScale) >= 0.01) {
+          const prevScale = zoomScale;
+          zoomScale = nextScale;
+          const centerXRatio = (stageEl.scrollLeft + stageEl.clientWidth / 2) / Math.max(1, basePageWidth * prevScale);
+          const centerYRatio = stageEl.scrollTop / Math.max(1, stageEl.scrollHeight);
+          applyZoomToRenderedCards();
+          stageEl.scrollLeft = Math.max(0, centerXRatio * (basePageWidth * zoomScale) - stageEl.clientWidth / 2);
+          stageEl.scrollTop = Math.max(0, centerYRatio * stageEl.scrollHeight);
+        }
+      }, { passive: false });
+
+      const endPinch = (e) => {
+        if (!isPinching) return;
+        if (!e.touches || e.touches.length < 2) {
+          isPinching = false;
+          rerenderVisibleResolutionIfNeeded();
+        }
+      };
+      stageEl.addEventListener('touchend', endPinch, { passive: true });
+      stageEl.addEventListener('touchcancel', endPinch, { passive: true });
     }
 
     if (footerEl) {
@@ -1066,7 +1340,8 @@ const MobileApp = (() => {
       if (input) input.value = '';
       if (titleEl) titleEl.textContent = 'PDF Document';
       if (metaEl) metaEl.textContent = '';
-      if (zoomLabelEl) zoomLabelEl.textContent = '100%';
+      if (searchBarEl) searchBarEl.classList.add('hidden');
+      if (searchInputEl) searchInputEl.value = '';
       if (pagesEl) pagesEl.innerHTML = '';
       if (box) box.classList.add('hidden');
       if (selectedSec) selectedSec.classList.add('hidden');
@@ -4182,6 +4457,24 @@ const MobileApp = (() => {
     if (cropPanel && !cropPanel.classList.contains('hidden')) {
       cropPanel.classList.add('hidden');
       return true;
+    }
+
+    const searchBar = document.getElementById('search-bar-pdf-viewer');
+    if (searchBar && !searchBar.classList.contains('hidden')) {
+      const closeSearch = document.getElementById('search-close-pdf-viewer');
+      if (closeSearch) closeSearch.click();
+      else searchBar.classList.add('hidden');
+      return true;
+    }
+
+    if (currentToolId === 'pdf-viewer' && launchedFromExternalNativePdf) {
+      resetState('pdf-viewer');
+      launchedFromExternalNativePdf = false;
+      currentToolId = null;
+      if (window.AndroidBridge && typeof window.AndroidBridge.closeApp === 'function') {
+        window.AndroidBridge.closeApp();
+        return true;
+      }
     }
 
     const hash = (window.location.hash || '').replace('#', '').trim();
