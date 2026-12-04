@@ -397,12 +397,19 @@ html[data-theme="dark"] #tool-pvc-card-maker,
 #tool-pvc-card-maker .btn-spinner {
   width: 16px;
   height: 16px;
-  border: 2px solid rgba(255, 255, 255, 0.35);
-  border-top-color: #FFFFFF;
+  border: 2px solid rgba(100, 116, 139, 0.28);
+  border-top-color: currentColor;
   border-radius: 50%;
   animation: btn-spin 0.6s linear infinite;
   display: inline-block;
   flex-shrink: 0;
+  box-sizing: border-box;
+  vertical-align: middle;
+}
+
+#tool-pvc-card-maker .btn-primary .btn-spinner {
+  border-color: rgba(255, 255, 255, 0.35);
+  border-top-color: #FFFFFF;
 }
 
 @keyframes btn-spin {
@@ -2207,6 +2214,10 @@ html[data-theme="dark"] #tool-pvc-card-maker,
   padding: 8px 12px !important;
   white-space: normal !important;
   line-height: 1.25;
+}
+
+#tool-pvc-card-maker .btn-a4-download.is-loading {
+  flex-direction: row !important;
 }
 
 #tool-pvc-card-maker .btn-a4-download .btn-a4-title {

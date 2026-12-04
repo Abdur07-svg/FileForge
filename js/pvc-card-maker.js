@@ -2,6 +2,8 @@
 (function () {
   'use strict';
 
+  let eventsBound = false;
+
   const state = {
     currentStep: 1,
     docType: 'pan',
@@ -657,41 +659,36 @@
   }
 
   function showToast(type = 'info', title = '', message = '') {
+    const formatted = title && message
+      ? `${title}: ${message}`
+      : (title || message || '');
+
+    if (window.Utils && typeof window.Utils.showToast === 'function') {
+      window.Utils.showToast(formatted, type);
+      return;
+    }
+
     const container = document.getElementById('toast-container');
     if (!container) return;
 
     const toast = document.createElement('div');
-    toast.className = `toast toast-${type}`;
+    toast.className = `toast-message toast-${type}`;
 
-    let iconName = 'info';
-    if (type === 'success') iconName = 'check-circle-2';
-    if (type === 'warning') iconName = 'alert-triangle';
-    if (type === 'error') iconName = 'alert-circle';
+    const textEl = document.createElement('span');
+    textEl.className = 'toast-text';
+    textEl.textContent = formatted;
 
-    toast.innerHTML = `
-      <div class="toast-icon">
-        <i data-lucide="${iconName}" style="width: 20px; height: 20px;"></i>
-      </div>
-      <div class="toast-content">
-        <div class="toast-title">${title}</div>
-        <div class="toast-message">${message}</div>
-      </div>
-      <div class="toast-close">
-        <i data-lucide="x" style="width: 16px; height: 16px;"></i>
-      </div>
-    `;
+    const closeBtn = document.createElement('button');
+    closeBtn.className = 'toast-close';
+    closeBtn.setAttribute('aria-label', 'Close notification');
+    closeBtn.textContent = '\u00d7';
 
+    toast.appendChild(textEl);
+    toast.appendChild(closeBtn);
     container.appendChild(toast);
-    if (window.lucide && typeof window.lucide.createIcons === 'function') {
-      window.lucide.createIcons();
-    }
-
-    requestAnimationFrame(() => {
-      toast.classList.add('show');
-    });
 
     const removeToast = () => {
-      toast.classList.remove('show');
+      toast.classList.add('toast-dismissing');
       setTimeout(() => {
         if (typeof toast.remove === 'function') {
           toast.remove();
@@ -701,19 +698,15 @@
       }, 250);
     };
 
-    const closeBtn = toast.querySelector('.toast-close');
-    if (closeBtn) {
-      closeBtn.addEventListener('click', removeToast);
-    }
-
+    closeBtn.addEventListener('click', removeToast);
     setTimeout(() => {
-      if (toast.parentElement) {
-        removeToast();
-      }
-    }, 5000);
+      if (toast.parentElement) removeToast();
+    }, 3500);
   }
 
   function bindEvents() {
+    if (eventsBound) return;
+    eventsBound = true;
 
     if (elements.btnStartWorkspace) {
       elements.btnStartWorkspace.addEventListener('click', () => goToStep(1));
@@ -1123,97 +1116,101 @@
       }
     });
 
-    if (elements.btnDownloadBothPdf) {
-      elements.btnDownloadBothPdf.addEventListener('click', async () => {
-        if (!pvcPrintEngine) return;
-        setButtonLoading(elements.btnDownloadBothPdf, 'Compiling 2-Page CR80 PDF...');
+    function bindPrintDownload(btn, loadingText, iconName, label, successTitle, formatSuccessMessage, errorTitle, errorFallback, exportFn) {
+      if (!btn) return;
+      btn.addEventListener('click', async () => {
+        if (!pvcPrintEngine || btn.dataset.loadingActive === '1') return;
+        setButtonLoading(btn, loadingText);
         try {
-          await new Promise(r => setTimeout(r, 60));
-          const fn = await pvcPrintEngine.downloadBothSidesPdf(`CARDCRAFT_${state.docType.toUpperCase()}`);
-          showToast('success', 'Both Sides PDF Exported', `Generated 2-page exact CR80 physical PDF: ${fn}`);
+          await new Promise(resolve => {
+            if (typeof window.requestAnimationFrame === 'function') {
+              window.requestAnimationFrame(() => setTimeout(resolve, 45));
+            } else {
+              setTimeout(resolve, 60);
+            }
+          });
+          const fn = await exportFn();
+          showToast('success', successTitle, formatSuccessMessage(fn));
         } catch (err) {
           console.error(err);
-          showToast('error', 'Export Failed', err.message || 'Could not compile Both Sides PDF.');
+          showToast('error', errorTitle, (err && err.message) || errorFallback);
         } finally {
-          resetButtonLoading(elements.btnDownloadBothPdf, 'layers', 'Download Both Sides PDF (2-Page CR80)');
+          resetButtonLoading(btn, iconName, label);
         }
       });
     }
 
-    if (elements.btnDownloadA4Pdf) {
-      elements.btnDownloadA4Pdf.addEventListener('click', async () => {
-        if (!pvcPrintEngine) return;
-        setButtonLoading(elements.btnDownloadA4Pdf, 'Compiling A4 Two-Side PDF...');
-        try {
-          await new Promise(r => setTimeout(r, 60));
-          const fn = await pvcPrintEngine.downloadA4TwoSidePdf(`CARDCRAFT_${state.docType.toUpperCase()}`);
-          showToast('success', 'A4 Two-Side PDF Exported', `Generated 1-page A4 side-by-side sheet: ${fn}`);
-        } catch (err) {
-          console.error(err);
-          showToast('error', 'Export Failed', err.message || 'Could not export A4 Two-Side PDF.');
-        } finally {
-          resetButtonLoading(elements.btnDownloadA4Pdf, 'file-text', 'A4 Two-Side PDF');
-        }
-      });
-    }
+    bindPrintDownload(
+      elements.btnDownloadBothPdf,
+      'Compiling 2-Page CR80 PDF...',
+      'layers',
+      'Download Both Sides PDF (2-Page CR80)',
+      'Both Sides PDF Exported',
+      fn => `Generated 2-page exact CR80 physical PDF: ${fn}`,
+      'Export Failed',
+      'Could not compile Both Sides PDF.',
+      () => pvcPrintEngine.downloadBothSidesPdf(`CARDCRAFT_${state.docType.toUpperCase()}`)
+    );
 
-    if (elements.btnDownloadFrontPdf) {
-      elements.btnDownloadFrontPdf.addEventListener('click', async () => {
-        if (!pvcPrintEngine) return;
-        setButtonLoading(elements.btnDownloadFrontPdf, 'Exporting Front...');
-        try {
-          await new Promise(r => setTimeout(r, 60));
-          const fn = await pvcPrintEngine.downloadFrontPdf(`CARDCRAFT_${state.docType.toUpperCase()}`);
-          showToast('success', 'Front PDF Exported', `Exported Front CR80 PDF: ${fn}`);
-        } catch (err) {
-          console.error(err);
-          showToast('error', 'Export Failed', err.message || 'Could not export Front PDF.');
-        } finally {
-          resetButtonLoading(elements.btnDownloadFrontPdf, 'file-down', 'Download Front PDF');
-        }
-      });
-    }
+    bindPrintDownload(
+      elements.btnDownloadA4Pdf,
+      'Compiling A4 Two-Side PDF...',
+      'file-text',
+      'A4 Two-Side PDF',
+      'A4 Two-Side PDF Exported',
+      fn => `Generated 1-page A4 side-by-side sheet: ${fn}`,
+      'Export Failed',
+      'Could not export A4 Two-Side PDF.',
+      () => pvcPrintEngine.downloadA4TwoSidePdf(`CARDCRAFT_${state.docType.toUpperCase()}`)
+    );
 
-    if (elements.btnDownloadBackPdf) {
-      elements.btnDownloadBackPdf.addEventListener('click', async () => {
-        if (!pvcPrintEngine) return;
-        setButtonLoading(elements.btnDownloadBackPdf, 'Exporting Back...');
-        try {
-          await new Promise(r => setTimeout(r, 60));
-          const fn = await pvcPrintEngine.downloadBackPdf(`CARDCRAFT_${state.docType.toUpperCase()}`);
-          showToast('success', 'Back PDF Exported', `Exported Back CR80 PDF: ${fn}`);
-        } catch (err) {
-          console.error(err);
-          showToast('error', 'Export Failed', err.message || 'Could not export Back PDF.');
-        } finally {
-          resetButtonLoading(elements.btnDownloadBackPdf, 'file-down', 'Download Back PDF');
-        }
-      });
-    }
+    bindPrintDownload(
+      elements.btnDownloadFrontPdf,
+      'Exporting Front...',
+      'file-down',
+      'Front PDF',
+      'Front PDF Exported',
+      fn => `Exported Front CR80 PDF: ${fn}`,
+      'Export Failed',
+      'Could not export Front PDF.',
+      () => pvcPrintEngine.downloadFrontPdf(`CARDCRAFT_${state.docType.toUpperCase()}`)
+    );
 
-    if (elements.btnDownloadFrontPng) {
-      elements.btnDownloadFrontPng.addEventListener('click', () => {
-        if (!pvcPrintEngine) return;
-        try {
-          const fn = pvcPrintEngine.downloadFrontPng(`CARDCRAFT_${state.docType.toUpperCase()}`);
-          showToast('success', 'Front PNG Downloaded', `Saved 300 DPI image: ${fn}`);
-        } catch (err) {
-          showToast('error', 'PNG Export Failed', err.message);
-        }
-      });
-    }
+    bindPrintDownload(
+      elements.btnDownloadBackPdf,
+      'Exporting Back...',
+      'file-down',
+      'Back PDF',
+      'Back PDF Exported',
+      fn => `Exported Back CR80 PDF: ${fn}`,
+      'Export Failed',
+      'Could not export Back PDF.',
+      () => pvcPrintEngine.downloadBackPdf(`CARDCRAFT_${state.docType.toUpperCase()}`)
+    );
 
-    if (elements.btnDownloadBackPng) {
-      elements.btnDownloadBackPng.addEventListener('click', () => {
-        if (!pvcPrintEngine) return;
-        try {
-          const fn = pvcPrintEngine.downloadBackPng(`CARDCRAFT_${state.docType.toUpperCase()}`);
-          showToast('success', 'Back PNG Downloaded', `Saved 300 DPI image: ${fn}`);
-        } catch (err) {
-          showToast('error', 'PNG Export Failed', err.message);
-        }
-      });
-    }
+    bindPrintDownload(
+      elements.btnDownloadFrontPng,
+      'Exporting Front PNG...',
+      'image',
+      'Front PNG',
+      'Front PNG Downloaded',
+      fn => `Saved 300 DPI image: ${fn}`,
+      'PNG Export Failed',
+      'Could not export Front PNG.',
+      () => pvcPrintEngine.downloadFrontPng(`CARDCRAFT_${state.docType.toUpperCase()}`)
+    );
+
+    bindPrintDownload(
+      elements.btnDownloadBackPng,
+      'Exporting Back PNG...',
+      'image',
+      'Back PNG',
+      'Back PNG Downloaded',
+      fn => `Saved 300 DPI image: ${fn}`,
+      'PNG Export Failed',
+      'Could not export Back PNG.',
+      () => pvcPrintEngine.downloadBackPng(`CARDCRAFT_${state.docType.toUpperCase()}`)
+    );
 
     if (elements.btnPrintNow) {
       elements.btnPrintNow.addEventListener('click', () => {
@@ -1227,17 +1224,23 @@
     }
 
     function setButtonLoading(btn, text) {
-      if (!btn) return;
-      btn.disabled = true;
+      if (!btn || btn.dataset.loadingActive === '1') return;
+      btn.dataset.loadingActive = '1';
       btn.dataset.prevHtml = btn.innerHTML;
-      btn.innerHTML = `<span class="btn-spinner"></span> <span>${text}</span>`;
+      btn.disabled = true;
+      btn.classList.add('is-loading');
+      btn.innerHTML = `<span class="btn-spinner" aria-hidden="true"></span> <span>${text}</span>`;
     }
 
     function resetButtonLoading(btn, iconName, label) {
       if (!btn) return;
+      const prevHtml = btn.dataset.prevHtml;
+      delete btn.dataset.loadingActive;
+      delete btn.dataset.prevHtml;
+      btn.classList.remove('is-loading');
       btn.disabled = false;
-      if (btn.dataset.prevHtml) {
-        btn.innerHTML = btn.dataset.prevHtml;
+      if (prevHtml) {
+        btn.innerHTML = prevHtml;
       } else {
         btn.innerHTML = `<i data-lucide="${iconName}" style="width: 14px; height: 14px;"></i> <span>${label}</span>`;
       }
