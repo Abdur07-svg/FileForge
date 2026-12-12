@@ -5,88 +5,92 @@
  */
 
 
-/* CARDCRAFT CORE VARIABLES (SCOPED) */
+/* CARDCRAFT CORE VARIABLES — STITCH PAPERCRAFT THEME */
 :root, #tool-pvc-card-maker {
-  --color-primary-navy: #172554;
-  --color-primary-blue: #2563EB;
-  --color-primary-blue-hover: #1D4ED8;
-  --color-secondary-blue: #3B82F6;
-  --color-blue-subtle: #EFF6FF;
+  --color-primary-navy: #1C1C17;
+  --color-primary-blue: #A6331B;
+  --color-primary-blue-hover: #C84B31;
+  --color-on-primary: #FFFFFF;
+  --color-secondary-blue: #8C716B;
+  --color-blue-subtle: #FFF1ED;
 
-  --color-bg-main: #F8FAFC;
+  --color-bg-main: #FDF9F1;
   --color-surface: #FFFFFF;
-  --color-surface-secondary: #F1F5F9;
-  --color-surface-tertiary: #E2E8F0;
+  --color-surface-secondary: #F7F3EB;
+  --color-surface-tertiary: #ECE8E0;
 
-  --color-text-primary: #0F172A;
-  --color-text-secondary: #64748B;
-  --color-text-muted: #94A3B8;
+  --color-text-primary: #1C1C17;
+  --color-text-secondary: #3D2B27;
+  --color-text-muted: #543E39;
 
-  --color-border: #E2E8F0;
-  --color-border-subtle: #EEF2F6;
-  --color-border-focus: #3B82F6;
+  --color-border: #C9C6BF;
+  --color-border-subtle: #E6E2DA;
+  --color-border-focus: #A6331B;
 
-  --color-success: #16A34A;
-  --color-success-bg: #DCFCE7;
-  --color-warning: #F59E0B;
+  --color-success: #2C694E;
+  --color-success-bg: #AEEECB;
+  --color-warning: #7D5300;
   --color-warning-bg: #FEF3C7;
-  --color-error: #DC2626;
-  --color-error-bg: #FEE2E2;
+  --color-error: #BA1A1A;
+  --color-error-bg: #FFDAD6;
 
-  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
-  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
-  --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.08), 0 2px 4px -2px rgba(15, 23, 42, 0.05);
-  --shadow-lg: 0 10px 15px -3px rgba(15, 23, 42, 0.08), 0 4px 6px -4px rgba(15, 23, 42, 0.04);
-  --shadow-xl: 0 20px 25px -5px rgba(15, 23, 42, 0.1), 0 8px 10px -6px rgba(15, 23, 42, 0.05);
-  --shadow-a4: 0 15px 35px -5px rgba(15, 23, 42, 0.15), 0 0 0 1px rgba(15, 23, 42, 0.06);
+  --shadow-xs: 1px 2px 0 0 rgba(28, 28, 23, 0.10);
+  --shadow-sm: 2px 3px 0 0 rgba(28, 28, 23, 0.10);
+  --shadow-md: 3px 4px 0 0 rgba(28, 28, 23, 0.14);
+  --shadow-lg: 4px 5px 0 0 rgba(28, 28, 23, 0.16);
+  --shadow-xl: 5px 6px 0 0 rgba(28, 28, 23, 0.22);
+  --shadow-a4: 4px 5px 0 0 rgba(28, 28, 23, 0.16);
 
-  --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --radius-sm: 6px;
+  --font-display: 'Playfair', Georgia, serif;
+  --font-family: 'Alata', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'Source Code Pro', ui-monospace, monospace;
+  --radius-sm: 4px;
   --radius-md: 10px;
   --radius-lg: 14px;
-  --radius-xl: 20px;
+  --radius-xl: 14px;
   --radius-full: 9999px;
 
-  --transition-fast: 150ms ease;
-  --transition-normal: 220ms cubic-bezier(0.16, 1, 0.3, 1);
-  --max-width: 1280px;
+  --transition-fast: 120ms ease-out;
+  --transition-normal: 180ms cubic-bezier(0.2, 0, 0, 1);
+  --max-width: 1152px;
 }
 
 html[data-theme="dark"] #tool-pvc-card-maker,
 [data-theme="dark"] #tool-pvc-card-maker,
 #tool-pvc-card-maker[data-theme="dark"] {
-  --color-primary-navy: #1E3A8A;
-  --color-primary-blue: #3B82F6;
-  --color-primary-blue-hover: #2563EB;
-  --color-secondary-blue: #60A5FA;
-  --color-blue-subtle: rgba(59, 130, 246, 0.12);
+  --color-primary-navy: #E6E2DA;
+  --color-primary-blue: #FFB4A4;
+  --color-primary-blue-hover: #E89683;
+  --color-on-primary: #640D00;
+  --color-secondary-blue: #A78A84;
+  --color-blue-subtle: #28211E;
 
-  --color-bg-main: #0B1220;
-  --color-surface: #111C2E;
-  --color-surface-secondary: #1E293B;
-  --color-surface-tertiary: #27354A;
+  --color-bg-main: #14130F;
+  --color-surface: #0F0E0A;
+  --color-surface-secondary: #1C1C17;
+  --color-surface-tertiary: #2B2A25;
 
-  --color-text-primary: #F8FAFC;
-  --color-text-secondary: #94A3B8;
-  --color-text-muted: #64748B;
+  --color-text-primary: #F2EFE9;
+  --color-text-secondary: #E6D8D4;
+  --color-text-muted: #D2C0BC;
 
-  --color-border: #334155;
-  --color-border-subtle: #1E293B;
-  --color-border-focus: #60A5FA;
+  --color-border: #58413C;
+  --color-border-subtle: #363530;
+  --color-border-focus: #FFB4A4;
 
-  --color-success: #22C55E;
-  --color-success-bg: rgba(34, 197, 94, 0.15);
-  --color-warning: #FBBF24;
-  --color-warning-bg: rgba(251, 191, 36, 0.15);
-  --color-error: #EF4444;
-  --color-error-bg: rgba(239, 68, 68, 0.15);
+  --color-success: #95D4B3;
+  --color-success-bg: #12533A;
+  --color-warning: #FABB58;
+  --color-warning-bg: rgba(250, 187, 88, 0.15);
+  --color-error: #FFB4AB;
+  --color-error-bg: #93000A;
 
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
-  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.6);
-  --shadow-a4: 0 20px 40px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --shadow-xs: 1px 2px 0 0 rgba(0, 0, 0, 0.45);
+  --shadow-sm: 2px 3px 0 0 rgba(0, 0, 0, 0.55);
+  --shadow-md: 3px 4px 0 0 rgba(0, 0, 0, 0.65);
+  --shadow-lg: 4px 5px 0 0 rgba(0, 0, 0, 0.72);
+  --shadow-xl: 5px 6px 0 0 rgba(0, 0, 0, 0.8);
+  --shadow-a4: 4px 5px 0 0 rgba(0, 0, 0, 0.72);
 }
 
 /* Tool container base */
@@ -103,11 +107,11 @@ html[data-theme="dark"] #tool-pvc-card-maker,
 
 #tool-pvc-card-maker .container {
   width: 100%;
-  max-width: var(--max-width);
+  max-width: 100%;
   margin-left: auto;
   margin-right: auto;
-  padding-left: 16px;
-  padding-right: 16px;
+  padding-left: 0;
+  padding-right: 0;
 }
 
 #tool-pvc-card-maker .modal-overlay {
@@ -147,53 +151,53 @@ html[data-theme="dark"] #tool-pvc-card-maker,
   pointer-events: auto;
 }
 
-
-
 #tool-pvc-card-maker .badge {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 10px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  border-radius: var(--radius-full);
-  line-height: 1;
+  padding: 3px 8px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  border-radius: var(--radius-sm);
+  line-height: 1.2;
 }
 
 #tool-pvc-card-maker .badge-blue {
-  background: var(--color-blue-subtle);
+  background: var(--color-surface);
   color: var(--color-primary-blue);
-  border: 1px solid rgba(37, 99, 235, 0.2);
+  border: 1px solid var(--color-primary-blue);
 }
 
 #tool-pvc-card-maker .badge-green {
   background: var(--color-success-bg);
   color: var(--color-success);
-  border: 1px solid rgba(22, 163, 74, 0.2);
+  border: 1px solid var(--color-success);
 }
 
 #tool-pvc-card-maker .badge-warning {
   background: var(--color-warning-bg);
   color: var(--color-warning);
-  border: 1px solid rgba(245, 158, 11, 0.2);
+  border: 1px solid var(--color-warning);
 }
 
 #tool-pvc-card-maker .section-header {
   text-align: center;
   max-width: 680px;
-  margin: 0 auto 32px;
+  margin: 0 auto 24px;
 }
 
 #tool-pvc-card-maker .section-title {
-  font-size: 1.875rem;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
   font-weight: 700;
   letter-spacing: -0.02em;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
   color: var(--color-text-primary);
 }
 
 #tool-pvc-card-maker .section-desc {
-  font-size: 1rem;
+  font-size: 0.9375rem;
   color: var(--color-text-secondary);
 }
 
@@ -243,13 +247,13 @@ html[data-theme="dark"] #tool-pvc-card-maker,
 #tool-pvc-card-maker .brand-icon {
   width: 36px;
   height: 36px;
-  border-radius: var(--radius-md);
-  background: linear-gradient(135deg, var(--color-primary-navy) 0%, var(--color-primary-blue) 100%);
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-blue);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #FFFFFF;
-  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
+  color: var(--color-on-primary);
+  box-shadow: var(--shadow-xs);
 }
 
 #tool-pvc-card-maker .brand-tag {
@@ -311,14 +315,15 @@ html[data-theme="dark"] #tool-pvc-card-maker,
 
 #tool-pvc-card-maker .btn-primary {
   background-color: var(--color-primary-blue);
-  color: #FFFFFF;
-  box-shadow: 0 1px 2px rgba(37, 99, 235, 0.2);
+  color: var(--color-on-primary);
+  border: 1px solid var(--color-primary-blue);
+  box-shadow: var(--shadow-sm);
 }
 
 #tool-pvc-card-maker .btn-primary:hover:not(:disabled) {
   background-color: var(--color-primary-blue-hover);
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
-  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
 }
 
 #tool-pvc-card-maker .btn-primary:active:not(:disabled) {
@@ -339,11 +344,13 @@ html[data-theme="dark"] #tool-pvc-card-maker,
 
 #tool-pvc-card-maker .btn-ghost {
   background-color: transparent;
-  color: var(--color-text-secondary);
+  color: var(--color-text-primary);
+  border: 1px solid transparent;
 }
 
 #tool-pvc-card-maker .btn-ghost:hover:not(:disabled) {
   background-color: var(--color-surface-secondary);
+  border-color: var(--color-border);
   color: var(--color-text-primary);
 }
 
@@ -409,7 +416,7 @@ html[data-theme="dark"] #tool-pvc-card-maker,
 
 #tool-pvc-card-maker .btn-primary .btn-spinner {
   border-color: rgba(255, 255, 255, 0.35);
-  border-top-color: #FFFFFF;
+  border-top-color: currentColor;
 }
 
 @keyframes btn-spin {
@@ -417,10 +424,15 @@ html[data-theme="dark"] #tool-pvc-card-maker,
 }
 
 #tool-pvc-card-maker .stepper-container {
-  padding: 20px 0;
+  padding: 16px 0 20px;
   background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
-  margin-bottom: 32px;
+  margin-bottom: 24px;
+}
+
+#tool-pvc-card-maker .stepper-container > .container > div:first-child {
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 #tool-pvc-card-maker .stepper {
@@ -435,9 +447,9 @@ html[data-theme="dark"] #tool-pvc-card-maker,
 #tool-pvc-card-maker .stepper::before {
   content: "";
   position: absolute;
-  top: 18px;
-  left: 40px;
-  right: 40px;
+  top: 15px;
+  left: 36px;
+  right: 36px;
   height: 2px;
   background-color: var(--color-border);
   z-index: 1;
@@ -445,10 +457,10 @@ html[data-theme="dark"] #tool-pvc-card-maker,
 
 #tool-pvc-card-maker .stepper-progress-fill {
   position: absolute;
-  top: 18px;
-  left: 40px;
+  top: 15px;
+  left: 36px;
   height: 2px;
-  max-width: calc(100% - 80px);
+  max-width: calc(100% - 72px);
   background-color: var(--color-primary-blue);
   z-index: 2;
   transition: width 350ms cubic-bezier(0.4, 0, 0.2, 1);
@@ -460,21 +472,22 @@ html[data-theme="dark"] #tool-pvc-card-maker,
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   cursor: pointer;
   background: transparent;
   border: none;
 }
 
 #tool-pvc-card-maker .step-circle {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  background-color: var(--color-surface);
-  border: 2px solid var(--color-border);
-  color: var(--color-text-muted);
-  font-weight: 600;
-  font-size: 0.9375rem;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface-secondary);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 0.8125rem;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -482,8 +495,8 @@ html[data-theme="dark"] #tool-pvc-card-maker,
 }
 
 #tool-pvc-card-maker .step-title {
-  font-size: 0.8125rem;
-  font-weight: 500;
+  font-size: 0.78rem;
+  font-weight: 400;
   color: var(--color-text-secondary);
   transition: color var(--transition-fast);
 }
@@ -491,19 +504,19 @@ html[data-theme="dark"] #tool-pvc-card-maker,
 #tool-pvc-card-maker .step-item.active .step-circle {
   border-color: var(--color-primary-blue);
   background-color: var(--color-primary-blue);
-  color: #FFFFFF;
-  box-shadow: 0 0 0 4px var(--color-blue-subtle);
+  color: var(--color-on-primary);
+  box-shadow: var(--shadow-xs);
 }
 
 #tool-pvc-card-maker .step-item.active .step-title {
   color: var(--color-primary-blue);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 #tool-pvc-card-maker .step-item.completed .step-circle {
   border-color: var(--color-success);
-  background-color: var(--color-success);
-  color: #FFFFFF;
+  background-color: var(--color-success-bg);
+  color: var(--color-success);
 }
 
 #tool-pvc-card-maker .step-item.completed .step-title {
@@ -512,130 +525,275 @@ html[data-theme="dark"] #tool-pvc-card-maker,
 
 #tool-pvc-card-maker .doc-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
-  margin-top: 24px;
-  margin-bottom: 36px;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  margin-top: 20px;
+  margin-bottom: 24px;
+}
+
+@media (min-width: 768px) {
+  #tool-pvc-card-maker .doc-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
 }
 
 #tool-pvc-card-maker .doc-card {
   position: relative;
   background: var(--color-surface);
-  border: 2px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  padding: 24px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 18px;
+  box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
-  transition: all var(--transition-normal);
+  transition: transform var(--transition-normal), border-color var(--transition-normal), box-shadow var(--transition-normal);
   cursor: pointer;
   overflow: hidden;
 }
 
 #tool-pvc-card-maker .doc-card:hover {
-  border-color: var(--color-secondary-blue);
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-lg);
+  border-color: var(--color-primary-blue);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
 }
 
 #tool-pvc-card-maker .doc-card.selected {
+  border: 2px solid var(--color-primary-blue);
+  background: var(--color-blue-subtle);
+  box-shadow: var(--shadow-md);
+}
+
+#tool-pvc-card-maker .doc-card.selected .btn-secondary {
+  background-color: var(--color-primary-blue);
   border-color: var(--color-primary-blue);
-  background: var(--color-surface);
-  box-shadow: 0 0 0 3px var(--color-blue-subtle), var(--shadow-md);
+  color: var(--color-on-primary);
 }
 
 #tool-pvc-card-maker .doc-card-badge {
   position: absolute;
-  top: 16px;
-  right: 16px;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
 }
 
 #tool-pvc-card-maker .doc-card-header {
   display: flex;
   align-items: center;
-  gap: 14px;
-  margin-bottom: 16px;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding-right: 92px;
+}
+
+#tool-pvc-card-maker .doc-card-header > div:last-child {
+  min-width: 0;
+}
+
+#tool-pvc-card-maker .doc-card-header span {
+  color: var(--color-text-secondary) !important;
 }
 
 #tool-pvc-card-maker .doc-icon-wrapper {
-  width: 48px;
-  height: 48px;
-  border-radius: var(--radius-md);
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-secondary);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 #tool-pvc-card-maker .icon-pan {
-  background: #EFF6FF;
-  color: #2563EB;
+  background: var(--color-surface);
+  color: var(--color-primary-blue);
 }
 
 #tool-pvc-card-maker .icon-aadhaar {
-  background: #FFF7ED;
-  color: #EA580C;
+  background: var(--color-surface-secondary);
+  color: var(--color-warning);
 }
 
 #tool-pvc-card-maker .icon-voter {
-  background: #F0FDF4;
-  color: #16A34A;
+  background: var(--color-success-bg);
+  color: var(--color-success);
 }
 
 #tool-pvc-card-maker .doc-card-title {
-  font-size: 1.15rem;
-  font-weight: 600;
+  font-size: 1rem;
+  font-weight: 500;
   color: var(--color-text-primary);
 }
 
 #tool-pvc-card-maker .doc-card-desc {
   font-size: 0.875rem;
   color: var(--color-text-secondary);
-  margin-bottom: 20px;
+  margin-bottom: 16px;
   flex-grow: 1;
 }
 
 #tool-pvc-card-maker .doc-preview-box {
   width: 100%;
-  height: 140px;
-  border-radius: var(--radius-md);
+  height: 132px;
+  border-radius: var(--radius-sm);
   background: var(--color-surface-secondary);
-  border: 1px dashed var(--color-border);
+  border: 1px solid var(--color-border);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 12px;
-  margin-bottom: 20px;
+  margin-bottom: 16px;
   overflow: hidden;
   position: relative;
 }
 
 #tool-pvc-card-maker .mock-card {
   width: 180px;
-  height: 114px;
-  border-radius: 8px;
-  box-shadow: var(--shadow-md);
+  height: 110px;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-xs);
   background: #FFFFFF;
-  border: 1px solid rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--color-border);
   padding: 8px 10px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   position: relative;
   overflow: hidden;
+  color: #1C1C17;
 }
 
 #tool-pvc-card-maker .mock-pan {
-  background: linear-gradient(135deg, #fdfbf7 0%, #eef2f6 100%);
-  border-top: 3px solid #2563EB;
+  background: #FFFFFF;
+  border-top: 3px solid #A6331B;
 }
 
 #tool-pvc-card-maker .mock-aadhaar {
-  background: linear-gradient(135deg, #FFFDF8 0%, #FEF3C7 100%);
-  border-top: 3px solid #EA580C;
+  background: #FDF9F1;
+  border-top: 3px solid #7D5300;
 }
 
 #tool-pvc-card-maker .mock-voter {
-  background: linear-gradient(135deg, #F0FDF4 0%, #E0F2FE 100%);
-  border-top: 3px solid #16A34A;
+  background: #F7F3EB;
+  border-top: 3px solid #2C694E;
+}
+
+@media (max-width: 767px) {
+  #tool-pvc-card-maker .stepper-container {
+    padding: 12px 0 14px;
+    margin-bottom: 16px;
+  }
+
+  #tool-pvc-card-maker .stepper::before,
+  #tool-pvc-card-maker .stepper-progress-fill {
+    left: 28px;
+    right: 28px;
+    top: 14px;
+  }
+
+  #tool-pvc-card-maker .stepper-progress-fill {
+    max-width: calc(100% - 56px);
+  }
+
+  #tool-pvc-card-maker .step-circle {
+    width: 28px;
+    height: 28px;
+    font-size: 0.75rem;
+  }
+
+  #tool-pvc-card-maker .step-title {
+    font-size: 0.7rem;
+  }
+
+  #tool-pvc-card-maker #view-workspace {
+    padding-bottom: 24px !important;
+  }
+
+  #tool-pvc-card-maker .section-header {
+    margin-bottom: 14px;
+  }
+
+  #tool-pvc-card-maker .section-title {
+    font-size: 1.35rem;
+    margin-bottom: 4px;
+  }
+
+  #tool-pvc-card-maker .section-desc {
+    font-size: 0.84rem;
+    line-height: 1.4;
+  }
+
+  #tool-pvc-card-maker .privacy-banner {
+    padding: 9px 12px;
+    font-size: 0.78rem;
+    margin-bottom: 14px;
+    gap: 8px;
+  }
+
+  #tool-pvc-card-maker .doc-grid {
+    gap: 10px;
+    margin-top: 12px;
+    margin-bottom: 14px;
+  }
+
+  #tool-pvc-card-maker .doc-card {
+    padding: 12px 14px;
+  }
+
+  #tool-pvc-card-maker .doc-card-badge {
+    top: 12px;
+    right: 12px;
+  }
+
+  #tool-pvc-card-maker .doc-icon-wrapper {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+  }
+
+  #tool-pvc-card-maker .doc-icon-wrapper svg,
+  #tool-pvc-card-maker .doc-icon-wrapper i {
+    width: 18px !important;
+    height: 18px !important;
+  }
+
+  #tool-pvc-card-maker .doc-card-header {
+    margin-bottom: 6px;
+    padding-right: 86px;
+  }
+
+  #tool-pvc-card-maker .doc-card-title {
+    font-size: 0.96rem;
+    line-height: 1.25;
+  }
+
+  #tool-pvc-card-maker .doc-card-desc {
+    font-size: 0.8rem;
+    line-height: 1.35;
+    margin-bottom: 10px;
+  }
+
+  #tool-pvc-card-maker .doc-preview-box {
+    display: none;
+  }
+
+  #tool-pvc-card-maker .doc-card .btn {
+    padding: 6px 12px;
+    min-height: 34px;
+    font-size: 0.8rem;
+  }
+
+  #tool-pvc-card-maker .sample-docs-bar {
+    margin-top: 12px;
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  #tool-pvc-card-maker .btn-lg {
+    padding: 10px 18px;
+    font-size: 0.95rem;
+    width: 100%;
+  }
 }
 
 #tool-pvc-card-maker .mock-header {
@@ -1052,20 +1210,20 @@ html[data-theme="dark"] #tool-pvc-card-maker,
 }
 
 #tool-pvc-card-maker .privacy-banner {
-  background: var(--color-blue-subtle);
-  border: 1px solid rgba(37, 99, 235, 0.2);
-  border-radius: var(--radius-md);
-  padding: 12px 18px;
+  background: var(--color-success-bg);
+  border: 1px solid var(--color-success);
+  border-radius: var(--radius-sm);
+  padding: 10px 16px;
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-bottom: 28px;
+  margin-bottom: 24px;
   font-size: 0.875rem;
   color: var(--color-text-primary);
 }
 
 #tool-pvc-card-maker .privacy-banner-icon {
-  color: var(--color-primary-blue);
+  color: var(--color-success);
   flex-shrink: 0;
 }
 
@@ -1179,8 +1337,8 @@ html[data-theme="dark"] #tool-pvc-card-maker,
 #tool-pvc-card-maker .crop-box {
   position: absolute;
   box-sizing: border-box;
-  border: 2px solid #3B82F6;
-  box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.65), 0 0 14px rgba(59, 130, 246, 0.6);
+  border: 2px solid var(--color-primary-blue);
+  box-shadow: 0 0 0 9999px rgba(20, 19, 15, 0.65), 0 0 14px rgba(166, 51, 27, 0.45);
   cursor: move;
   touch-action: none;
 }
@@ -1408,7 +1566,7 @@ html[data-theme="dark"] #tool-pvc-card-maker,
   left: 50%;
   width: 2px;
   height: 24px;
-  background: #3B82F6;
+  background: var(--color-primary-blue);
   transform: translateX(-50%);
   pointer-events: none;
 }
@@ -1420,7 +1578,7 @@ html[data-theme="dark"] #tool-pvc-card-maker,
   width: 16px;
   height: 16px;
   background: #FFFFFF;
-  border: 2px solid #2563EB;
+  border: 2px solid var(--color-primary-blue);
   border-radius: 50%;
   transform: translateX(-50%);
   cursor: grab;
@@ -1437,7 +1595,7 @@ html[data-theme="dark"] #tool-pvc-card-maker,
 }
 
 #tool-pvc-card-maker .crop-rotation-handle:hover, #tool-pvc-card-maker .crop-rotation-handle:active {
-  background: #2563EB;
+  background: var(--color-primary-blue);
   border-color: #FFFFFF;
   transform: translateX(-50%) scale(1.15);
 }
@@ -1447,7 +1605,7 @@ html[data-theme="dark"] #tool-pvc-card-maker,
   width: 12px;
   height: 12px;
   background: #FFFFFF;
-  border: 2px solid #2563EB;
+  border: 2px solid var(--color-primary-blue);
   border-radius: 2px;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
   z-index: 10;
@@ -1462,7 +1620,7 @@ html[data-theme="dark"] #tool-pvc-card-maker,
 }
 
 #tool-pvc-card-maker .crop-handle:hover, #tool-pvc-card-maker .crop-handle:active {
-  background: #2563EB;
+  background: var(--color-primary-blue);
   border-color: #FFFFFF;
   transform: scale(1.15);
 }
@@ -1515,7 +1673,7 @@ html[data-theme="dark"] #tool-pvc-card-maker,
 #tool-pvc-card-maker .magnifier-crosshair::before, #tool-pvc-card-maker .magnifier-crosshair::after {
   content: "";
   position: absolute;
-  background: #2563EB;
+  background: var(--color-primary-blue);
 }
 
 #tool-pvc-card-maker .magnifier-crosshair::before {
@@ -1758,8 +1916,8 @@ html[data-theme="dark"] #tool-pvc-card-maker,
 #tool-pvc-card-maker .pvc-studio-canvas-card {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-sm);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -1770,7 +1928,7 @@ html[data-theme="dark"] #tool-pvc-card-maker,
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 20px;
+  padding: 12px 18px;
   background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
   gap: 12px;
@@ -1782,7 +1940,7 @@ html[data-theme="dark"] #tool-pvc-card-maker,
   display: inline-flex;
   background: var(--color-surface-secondary);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   padding: 3px;
   gap: 3px;
   box-sizing: border-box;
@@ -1809,27 +1967,39 @@ html[data-theme="dark"] #tool-pvc-card-maker,
 }
 
 #tool-pvc-card-maker .pvc-view-btn.active {
-  background: var(--color-surface);
-  color: var(--color-primary-blue);
-  font-weight: 600;
+  background: var(--color-primary-navy);
+  color: #F4F0E8;
+  font-weight: 500;
   box-shadow: var(--shadow-xs);
+}
+
+html[data-theme="dark"] #tool-pvc-card-maker .pvc-view-btn.active {
+  background: var(--color-primary-blue);
+  color: var(--color-on-primary);
 }
 
 #tool-pvc-card-maker .pvc-studio-viewport {
   position: relative;
-  background: #E2E8F0;
-  min-height: 520px;
+  background: var(--color-surface-secondary);
+  min-height: 360px;
   overflow: auto;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 36px 20px;
+  padding: 20px 14px;
   box-sizing: border-box;
   transition: background var(--transition-normal);
 }
 
-#tool-pvc-card-maker [data-theme="dark"] .pvc-studio-viewport {
-  background: #090E1A;
+@media (min-width: 768px) {
+  #tool-pvc-card-maker .pvc-studio-viewport {
+    min-height: 460px;
+    padding: 32px 20px;
+  }
+}
+
+html[data-theme="dark"] #tool-pvc-card-maker .pvc-studio-viewport {
+  background: #1C1C17;
 }
 
 #tool-pvc-card-maker .pvc-cards-stage {
@@ -1862,16 +2032,14 @@ html[data-theme="dark"] #tool-pvc-card-maker,
 
 #tool-pvc-card-maker .pvc-card-chassis {
   position: relative;
-
   width: 430px;
-  height: 271px;
   max-width: 100%;
+  aspect-ratio: 85.60 / 53.98;
+  height: auto;
   background: #FFFFFF;
-  border-radius: 16px;
-  box-shadow:
-    0 12px 28px -6px rgba(15, 23, 42, 0.22),
-    0 0 0 1px rgba(15, 23, 42, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  border-radius: 14px;
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-md);
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -1882,7 +2050,9 @@ html[data-theme="dark"] #tool-pvc-card-maker,
 
 #tool-pvc-card-maker .pvc-card-chassis.portrait {
   width: 271px;
-  height: 430px;
+  max-width: 100%;
+  aspect-ratio: 53.98 / 85.60;
+  height: auto;
 }
 
 #tool-pvc-card-maker .pvc-card-chassis::after {
@@ -1946,19 +2116,19 @@ html[data-theme="dark"] #tool-pvc-card-maker,
   position: absolute;
   inset: 0;
   pointer-events: none;
-  border: 1px dashed rgba(37, 99, 235, 0.25);
+  border: 2px dashed var(--color-secondary-blue);
   border-radius: 14px;
 }
 
 #tool-pvc-card-maker .pvc-studio-settings-card {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
-  padding: 22px;
+  padding: 20px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
   box-sizing: border-box;
   width: 100%;
 }
@@ -2149,8 +2319,8 @@ html[data-theme="dark"] #tool-pvc-card-maker,
 
 #tool-pvc-card-maker .crop-slot-guide-banner {
   background: var(--color-blue-subtle);
-  border: 1px solid rgba(37, 99, 235, 0.2);
-  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
   padding: 10px 14px;
   margin-bottom: 14px;
   display: flex;
@@ -2161,12 +2331,12 @@ html[data-theme="dark"] #tool-pvc-card-maker,
 }
 
 #tool-pvc-card-maker .pvc-hardware-notice {
-  background: #FFFBEB;
-  border: 1px solid #FDE68A;
-  border-radius: var(--radius-md);
+  background: var(--color-warning-bg);
+  border: 1px solid var(--color-warning);
+  border-radius: var(--radius-sm);
   padding: 12px 14px;
   font-size: 0.8125rem;
-  color: #92400E;
+  color: var(--color-warning);
   display: flex;
   gap: 10px;
   align-items: flex-start;
@@ -2175,10 +2345,10 @@ html[data-theme="dark"] #tool-pvc-card-maker,
   width: 100%;
 }
 
-#tool-pvc-card-maker [data-theme="dark"] .pvc-hardware-notice {
-  background: rgba(245, 158, 11, 0.12);
-  border-color: rgba(245, 158, 11, 0.3);
-  color: #FCD34D;
+html[data-theme="dark"] #tool-pvc-card-maker .pvc-hardware-notice {
+  background: rgba(250, 187, 88, 0.12);
+  border-color: rgba(250, 187, 88, 0.35);
+  color: #FABB58;
 }
 
 #tool-pvc-card-maker .pvc-hardware-icon {

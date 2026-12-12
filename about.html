@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About FileForge — 53 Client-Side File Utilities</title>
+  <meta name="description" content="Learn about FileForge: a fast, privacy-first suite of 53 browser and Android tools for PDFs, images, PVC cards, QR codes, and ZIP archives.">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
+  <meta name="theme-color" content="#A6331B">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&family=Playfair:wght@600;700&family=Source+Code+Pro:wght@500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css?v=4.0.2">
+  <link rel="stylesheet" href="css/info-pages.css?v=1.0.0">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container nav-container">
+      <a href="index.html" class="brand-logo" aria-label="FileForge Home">
+        <img src="assets/icons/Fileforge Logo.png" alt="FileForge Logo" class="brand-logo-img">
+        <span class="brand-name">FileForge</span>
+      </a>
+
+      <nav class="nav-menu-wrap" aria-label="Main Navigation">
+        <ul class="nav-menu">
+          <li><a href="index.html" class="nav-link">Tools Hub</a></li>
+          <li><a href="about.html" class="nav-link info-nav-active" aria-current="page">About</a></li>
+          <li><a href="privacy.html" class="nav-link">Privacy</a></li>
+          <li><a href="terms.html" class="nav-link">Terms</a></li>
+          <li><a href="mobile-app.html" class="nav-link">Mobile App</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="mobile-app.html" id="apk-download-btn" class="apk-download-btn" style="text-decoration: none;" aria-label="FileForge Android App">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Get APK</span>
+        </a>
+
+        <button id="theme-toggle-btn" class="theme-toggle-btn" aria-label="Toggle dark/light theme" title="Toggle theme">
+          <svg id="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg id="theme-icon-moon" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <button id="mobile-menu-toggle" class="mobile-menu-toggle" aria-label="Toggle navigation menu" title="Menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobile-nav-backdrop" class="mobile-nav-backdrop"></div>
+    <div id="mobile-nav" class="mobile-nav" aria-label="Mobile Navigation">
+      <div class="mobile-nav-header">
+        <div class="brand-logo">
+          <img src="assets/icons/Fileforge Logo.png" alt="FileForge" class="brand-logo-img">
+          <span class="brand-name">FileForge</span>
+        </div>
+        <button id="mobile-nav-close" class="mobile-nav-close-btn" aria-label="Close mobile menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="mobile-nav-links">
+        <a href="index.html" class="mobile-nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+          <span>Tools Hub (53 Tools)</span>
+        </a>
+        <a href="mobile-app.html" class="mobile-nav-item" style="color: var(--color-primary-light); font-weight: 700;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          <span>Android App (APK)</span>
+        </a>
+        <a href="about.html" class="mobile-nav-item active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><circle cx="12" cy="8" r="1.25" fill="currentColor" stroke="none"></circle></svg>
+          <span>About FileForge</span>
+        </a>
+        <a href="privacy.html" class="mobile-nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+          <span>Privacy Center</span>
+        </a>
+        <a href="terms.html" class="mobile-nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+          <span>Terms of Use</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="info-main">
+    <div class="container info-shell">
+
+      <section class="info-hero-card">
+        <div class="info-hero-top">
+          <span class="info-eyebrow">About FileForge · Version 1.12.1</span>
+          <span class="info-status-pill">53 Client-Side Tools</span>
+        </div>
+        <h1 class="info-hero-title">Everyday file tools without server queues or accounts.</h1>
+        <p class="info-hero-lead">
+          FileForge is a private file utility workbench built for both Desktop and Mobile browsers—plus a dedicated offline Android APK. Compress, convert, split, merge, style QR codes, prepare print-ready PVC cards, and pack ZIP archives cleanly inside your device.
+        </p>
+        <div class="info-hero-actions">
+          <a href="index.html" class="btn btn-primary" style="text-decoration: none;">Explore 53 Tools</a>
+          <a href="privacy.html" class="btn btn-secondary" style="text-decoration: none;">Read Privacy Center</a>
+        </div>
+      </section>
+
+      <div class="info-grid info-grid-2">
+        <section class="info-card">
+          <div class="info-card-header">
+            <h2 class="info-card-title">Designed around simplicity &amp; speed</h2>
+            <span class="info-card-tag">Core Principles</span>
+          </div>
+          <ul class="info-list">
+            <li><strong>Local browser processing:</strong> Operations run directly in your browser memory instead of queueing files on remote cloud servers.</li>
+            <li><strong>Zero sign-ups or paywalls:</strong> Open any utility immediately without creating accounts or granting unnecessary permissions.</li>
+            <li><strong>Desktop &amp; mobile ready:</strong> Responsive Papercraft workspace across desktop monitors, tablets, and mobile browsers.</li>
+            <li><strong>Quick Drop workflow:</strong> Drop a PDF, photo, or archive directly on the homepage to jump into matching tools automatically.</li>
+          </ul>
+        </section>
+
+        <section class="info-card">
+          <div class="info-card-header">
+            <h2 class="info-card-title">Web Workbench &amp; Android App</h2>
+            <span class="info-card-tag">Cross-Platform</span>
+          </div>
+          <p>
+            The <strong>FileForge Web Workbench</strong> brings 53 utilities together in your browser, including advanced layout studios such as <strong>PVC Card Maker</strong> (front/back ID extraction &amp; print sheet export), <strong>QR Code Studio</strong> (45 presets &amp; 52 frames), and batch ZIP/Image processors.
+          </p>
+          <p>
+            <strong>FileForge Mobile</strong> packages the everyday toolkit as an Android APK for pocket access—even completely offline in airplane mode. Visit the <a href="mobile-app.html" style="color: var(--color-primary);">FileForge Mobile page</a> to learn more or install on Android.
+          </p>
+        </section>
+      </div>
+
+      <div class="info-grid info-grid-2">
+        <section class="info-card">
+          <div class="info-card-header">
+            <h2 class="info-card-title">Important safety reminders</h2>
+            <span class="info-card-tag">Best Practices</span>
+          </div>
+          <ul class="info-list">
+            <li>Always keep an original backup of critical documents before compressing, cropping, merging, or converting formats.</li>
+            <li>You remain responsible for verifying generated outputs and ensuring you have permission to process the files you select.</li>
+            <li>Some conversions may alter metadata, embedded fonts, transparency, or PDF structure depending on browser and file complexity.</li>
+          </ul>
+        </section>
+
+        <section class="info-card">
+          <div class="info-card-header">
+            <h2 class="info-card-title">Open-source credits &amp; developer</h2>
+            <span class="info-card-tag">&copy; 2026 FileForge</span>
+          </div>
+          <p>
+            FileForge relies on trusted open-source client-side libraries including <strong>PDF.js</strong>, <strong>pdf-lib</strong>, <strong>JSZip</strong>, and <strong>qr-code-styling</strong> under their respective open-source licenses.
+          </p>
+          <p>
+            <strong>Developed by:</strong> Abdur · <strong>Version:</strong> 1.12.1<br>
+            Source &amp; feedback: <a href="https://github.com/Abdur07-svg/FileForge" target="_blank" rel="noopener noreferrer" style="color: var(--color-primary);">github.com/Abdur07-svg/FileForge</a> · <a href="mailto:support@fileforge.app" style="color: var(--color-primary);">support@fileforge.app</a>
+          </p>
+        </section>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-layout">
+        <div class="footer-brand-col">
+          <a href="index.html" class="brand-logo">
+            <img src="assets/icons/Fileforge Logo.png" alt="FileForge Logo" class="brand-logo-img">
+            <span class="brand-name">FileForge</span>
+          </a>
+          <p class="footer-brand-desc">Fast, private browser utilities for PDFs, images, and everyday files.</p>
+          <p class="footer-privacy-note">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <path d="m9 12 2 2 4-4"/>
+            </svg>
+            <span>Runs locally in your browser · Zero file uploads</span>
+          </p>
+        </div>
+
+        <nav class="footer-nav-col" aria-label="Footer Navigation">
+          <details class="footer-group" open>
+            <summary class="footer-group-title">
+              <span>Workbench</span>
+              <svg class="footer-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <ul class="footer-group-links">
+              <li><a href="index.html">All 53 Tools</a></li>
+              <li><a href="index.html#/pvc-card-maker">PVC Card Maker</a></li>
+              <li><a href="index.html#/qr-generator">QR Code Generator</a></li>
+              <li><a href="index.html#/image-to-pdf">Image to PDF</a></li>
+            </ul>
+          </details>
+
+          <details class="footer-group" open>
+            <summary class="footer-group-title">
+              <span>Information</span>
+              <svg class="footer-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <ul class="footer-group-links">
+              <li><a href="about.html">About</a></li>
+              <li><a href="privacy.html">Privacy Policy</a></li>
+              <li><a href="terms.html">Terms of Use</a></li>
+            </ul>
+          </details>
+
+          <details class="footer-group" open>
+            <summary class="footer-group-title">
+              <span>Project</span>
+              <svg class="footer-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <ul class="footer-group-links">
+              <li><a href="https://github.com/Abdur07-svg/FileForge" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+              <li><a href="mobile-app.html">Android App</a></li>
+            </ul>
+          </details>
+        </nav>
+      </div>
+
+      <div class="footer-bottom-row">
+        <p class="footer-copyright">&copy; 2026 FileForge</p>
+        <div class="footer-bottom-links">
+          <span>Client-side browser utilities</span>
+          <span aria-hidden="true">&middot;</span>
+          <a href="about.html">About</a>
+          <span aria-hidden="true">&middot;</span>
+          <a href="privacy.html">Privacy</a>
+          <span aria-hidden="true">&middot;</span>
+          <a href="terms.html">Terms</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/info-pages.js?v=1.0.0"></script>
+</body>
+</html>

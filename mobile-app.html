@@ -1,0 +1,1002 @@
+<!DOCTYPE html><html lang="en" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FileForge Mobile — Papercraft Browser Landing Page</title>
+  <meta name="description" content="FileForge Mobile — 52 offline file utilities in your pocket with 100% client-side privacy and zero uploads.">
+  <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#A6331B',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#C84B31',
+        'light-on-primary-container': '#FFFBFF',
+        'light-secondary': '#2C694E',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#AEEECB',
+        'light-on-secondary-container': '#316E52',
+        'light-tertiary': '#7D5300',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#9D6A04',
+        'light-on-tertiary-container': '#FFFBFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FDF9F1',
+        'light-on-background': '#1C1C17',
+        'light-surface': '#FDF9F1',
+        'light-surface-dim': '#DDDAD2',
+        'light-surface-bright': '#FDF9F1',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F7F3EB',
+        'light-surface-container': '#F1EDE6',
+        'light-surface-container-high': '#ECE8E0',
+        'light-surface-container-highest': '#E6E2DA',
+        'light-on-surface': '#1C1C17',
+        'light-surface-variant': '#FDDBD4',
+        'light-on-surface-variant': '#58413C',
+        'light-outline': '#8C716B',
+        'light-outline-variant': '#C9C6BF',
+        'light-inverse-surface': '#31302B',
+        'light-inverse-on-surface': '#F4F0E8',
+        'light-inverse-primary': '#FFB4A4',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#FFB4A4',
+        'dark-on-primary': '#640D00',
+        'dark-primary-container': '#C84B31',
+        'dark-on-primary-container': '#FFFBFF',
+        'dark-secondary': '#95D4B3',
+        'dark-on-secondary': '#003824',
+        'dark-secondary-container': '#12533A',
+        'dark-on-secondary-container': '#87C6A5',
+        'dark-tertiary': '#FABB58',
+        'dark-on-tertiary': '#442C00',
+        'dark-tertiary-container': '#9D6A04',
+        'dark-on-tertiary-container': '#FFFBFF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#14130F',
+        'dark-on-background': '#E6E2DA',
+        'dark-surface': '#14130F',
+        'dark-surface-dim': '#14130F',
+        'dark-surface-bright': '#3A3934',
+        'dark-surface-container-lowest': '#0F0E0A',
+        'dark-surface-container-low': '#1C1C17',
+        'dark-surface-container': '#20201B',
+        'dark-surface-container-high': '#2B2A25',
+        'dark-surface-container-highest': '#363530',
+        'dark-on-surface': '#E6E2DA',
+        'dark-surface-variant': '#58413C',
+        'dark-on-surface-variant': '#E0BFB9',
+        'dark-outline': '#A78A84',
+        'dark-outline-variant': '#58413C',
+        'dark-inverse-surface': '#E6E2DA',
+        'dark-inverse-on-surface': '#31302B',
+        'dark-inverse-primary': '#AA361E',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '14px',
+        'xl': '18px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Playfair"', 'sans-serif'],
+        'headline': ['"Playfair"', 'sans-serif'],
+        'title': ['"Alata"', 'sans-serif'],
+        'body': ['"Alata"', 'sans-serif'],
+        'label': ['"Alata"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'card-lift': '180ms',
+        'surface-enter': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-lift': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-lift': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;family=Playfair:wght@600;700&amp;family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    body, h1, h2, h3, h4, span, a, button, summary, p { font-synthesis: none; font-synthesis-weight: none; }
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased selection:bg-light-surface-variant selection:text-light-on-surface">
+
+  <!-- Desktop Browser Landing View (md and above) -->
+  <div class="hidden md:flex min-h-screen flex-col">
+
+    <!-- Top Papercraft Navigation -->
+    <header class="sticky top-0 z-30 bg-light-surface border-b border-light-outline-variant">
+      <div class="max-w-6xl mx-auto px-page-margin py-gutter-md flex items-center justify-between gap-gutter-lg">
+        <a href="#top" class="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm">
+          <img src="assets/icons/Fileforge%20Logo.png" alt="FileForge Logo" class="w-9 h-9 rounded-sm object-contain border border-light-outline-variant bg-light-surface-container-lowest p-0.5 shadow-[2px_2px_0_0_rgba(28,28,23,0.16)] shrink-0">
+          <span class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">FileForge</span>
+          <span class="px-gutter-xs py-0.5 rounded-sm bg-light-surface-container border border-light-outline-variant font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">Mobile</span>
+        </a>
+
+        <nav aria-label="Landing navigation" class="hidden md:flex items-center gap-gutter-lg">
+          <a href="#overview" class="font-label text-label-lg text-light-primary border-b-2 border-light-primary pb-gutter-xs" data-design-text-token="label-lg">Overview</a>
+          <a href="#categories" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface" data-design-text-token="label-lg">52 Tools</a>
+          <a href="#qr-studio" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface" data-design-text-token="label-lg">QR Studio</a>
+          <a href="index.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface" data-design-text-token="label-lg">Web Hub</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm">
+          <button type="button" data-apk-trigger="true" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary border border-light-primary shadow-[2px_3px_0_0_rgba(28,28,23,0.22)] hover:-translate-y-0.5 transition-transform duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">download</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Download APK</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="top" class="flex-1 max-w-6xl w-full mx-auto px-page-margin py-section flex flex-col gap-section">
+
+      <!-- Hero Section: Editorial Pitch + Layered App Mockup Pair -->
+      <section id="overview" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+        <div class="lg:col-span-6 flex flex-col gap-gutter-lg">
+          <!-- Privacy Trust Chip -->
+          <div data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm bg-light-secondary-container text-light-on-secondary-container border border-light-secondary self-start">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">verified_user</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">FileForge Mobile · 100% Client-Side Privacy</span>
+          </div>
+
+          <div class="flex flex-col gap-gutter-md">
+            <h1 class="font-display text-display-lg text-light-on-surface text-balance" data-design-text-token="display-lg">
+              52 file tools in your pocket. Zero cloud uploads.
+            </h1>
+            <p class="font-body text-body-lg text-light-on-surface-variant text-pretty max-w-prose" data-design-text-token="body-lg">
+              Compress PDFs, convert lossless PNGs, organize documents, and design styled QR codes offline on Android. Everything runs locally on your phone with zero tracking.
+            </p>
+          </div>
+
+          <!-- Primary & Secondary CTAs -->
+          <div class="flex flex-wrap items-center gap-gutter-md">
+            <button type="button" data-apk-trigger="true" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-sm rounded bg-light-primary text-light-on-primary border border-light-primary shadow-[2px_3px_0_0_rgba(28,28,23,0.22)] hover:-translate-y-0.5 transition-transform duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">android</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Download Android APK</span>
+            </button>
+
+            <a href="index.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant shadow-[2px_2px_0_0_rgba(28,28,23,0.12)] hover:-translate-y-0.5 hover:bg-light-surface-container-low transition-transform duration-state-change">
+              <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">open_in_new</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Open Web Workbench</span>
+            </a>
+          </div>
+
+          <!-- Key App Metrics -->
+          <div class="grid grid-cols-3 gap-gutter-md pt-gutter-md border-t border-light-outline-variant">
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-headline text-headline-lg text-light-on-surface tabular-nums" data-design-text-token="headline-lg">52</span>
+              <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Offline utilities</span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-headline text-headline-lg text-light-on-surface tabular-nums" data-design-text-token="headline-lg">20 MB</span>
+              <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Instant local limit</span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-headline text-headline-lg text-light-on-surface tabular-nums" data-design-text-token="headline-lg">45+</span>
+              <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">QR style presets</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Layered Papercraft App Screen Showcase -->
+        <div class="lg:col-span-6 relative pt-gutter-xs pl-gutter-xs">
+          <div aria-hidden="true" class="absolute inset-0 top-gutter-sm left-gutter-sm rounded-lg bg-light-surface-container-high border border-light-outline-variant"></div>
+          <div class="relative rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-[4px_5px_0_0_rgba(28,28,23,0.12)] p-gutter-lg">
+            <div class="rounded-md border-2 border-dashed border-light-outline bg-light-surface-container-low p-gutter-lg grid grid-cols-2 gap-gutter-md items-center">
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-mono text-mono-sm text-light-primary text-center" data-design-text-token="mono-sm">01 · QUICK UPLOAD</span>
+                <div class="rounded-lg overflow-hidden border-2 border-light-on-surface bg-light-surface-container-lowest shadow-[3px_4px_0_0_rgba(28,28,23,0.18)]">
+                  <img src="mobile/assets/image%20MP/QUICK%20UPLOAD.png" alt="FileForge Mobile upload home screen with Upload a File button" class="w-full h-96 object-cover object-top">
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-mono text-mono-sm text-light-secondary text-center" data-design-text-token="mono-sm">02 · 52 TOOL FOLDERS</span>
+                <div class="rounded-lg overflow-hidden border-2 border-light-on-surface bg-light-surface-container-lowest shadow-[3px_4px_0_0_rgba(28,28,23,0.18)]">
+                  <img src="mobile/assets/image%20MP/TOOL%20FOLDERS.png" alt="FileForge Mobile 8 tool category folders grid" class="w-full h-96 object-cover object-top">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8 Tool Categories Grid (from Mobile App) -->
+      <section id="categories" class="flex flex-col gap-gutter-lg">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md border-b border-light-outline-variant pb-gutter-sm">
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Organized into 8 Craft Folders</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+              Jump straight into recent tools or browse all 52 utilities by document, image, compression, and privacy tasks.
+            </p>
+          </div>
+          <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">All (52) tools</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
+          <div class="h-full p-gutter-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-[2px_3px_0_0_rgba(28,28,23,0.10)] flex items-center gap-gutter-md">
+            <div class="w-11 h-11 shrink-0 rounded-sm bg-light-surface-variant text-light-primary border border-light-primary flex items-center justify-center font-mono text-mono-sm" data-design-text-token="mono-sm">PDF</div>
+            <div>
+              <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">PDF Tools</h3>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">16 utilities</span>
+            </div>
+          </div>
+
+          <div class="h-full p-gutter-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-[2px_3px_0_0_rgba(28,28,23,0.10)] flex items-center gap-gutter-md">
+            <div class="w-11 h-11 shrink-0 rounded-sm bg-light-surface-container text-light-tertiary border border-light-outline-variant flex items-center justify-center font-mono text-mono-sm" data-design-text-token="mono-sm">DOC</div>
+            <div>
+              <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Document Tools</h3>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">5 utilities</span>
+            </div>
+          </div>
+
+          <div class="h-full p-gutter-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-[2px_3px_0_0_rgba(28,28,23,0.10)] flex items-center gap-gutter-md">
+            <div class="w-11 h-11 shrink-0 rounded-sm bg-light-secondary-container text-light-on-secondary-container border border-light-secondary flex items-center justify-center font-mono text-mono-sm" data-design-text-token="mono-sm">IMG</div>
+            <div>
+              <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Image Tools</h3>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">15 utilities</span>
+            </div>
+          </div>
+
+          <div class="h-full p-gutter-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-[2px_3px_0_0_rgba(28,28,23,0.10)] flex items-center gap-gutter-md">
+            <div class="w-11 h-11 shrink-0 rounded-sm bg-light-surface-container text-light-secondary border border-light-outline-variant flex items-center justify-center font-mono text-mono-sm" data-design-text-token="mono-sm">UTIL</div>
+            <div>
+              <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">File Utilities</h3>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">8 utilities</span>
+            </div>
+          </div>
+
+          <div class="h-full p-gutter-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-[2px_3px_0_0_rgba(28,28,23,0.10)] flex items-center gap-gutter-md">
+            <div class="w-11 h-11 shrink-0 rounded-sm bg-light-surface-container text-light-primary border border-light-outline-variant flex items-center justify-center font-mono text-mono-sm" data-design-text-token="mono-sm">ZIP</div>
+            <div>
+              <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Compression Tools</h3>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">3 utilities</span>
+            </div>
+          </div>
+
+          <div class="h-full p-gutter-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-[2px_3px_0_0_rgba(28,28,23,0.10)] flex items-center gap-gutter-md">
+            <div class="w-11 h-11 shrink-0 rounded-sm bg-light-secondary-container text-light-on-secondary-container border border-light-secondary flex items-center justify-center font-mono text-mono-sm" data-design-text-token="mono-sm">CNV</div>
+            <div>
+              <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Conversion Tools</h3>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">14 utilities</span>
+            </div>
+          </div>
+
+          <div class="h-full p-gutter-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-[2px_3px_0_0_rgba(28,28,23,0.10)] flex items-center gap-gutter-md">
+            <div class="w-11 h-11 shrink-0 rounded-sm bg-light-surface-container text-light-tertiary border border-light-outline-variant flex items-center justify-center font-mono text-mono-sm" data-design-text-token="mono-sm">EDIT</div>
+            <div>
+              <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Editing &amp; Organizing</h3>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">10 utilities</span>
+            </div>
+          </div>
+
+          <div class="h-full p-gutter-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-[2px_3px_0_0_rgba(28,28,23,0.10)] flex items-center gap-gutter-md">
+            <div class="w-11 h-11 shrink-0 rounded-sm bg-light-surface-variant text-light-primary border border-light-primary flex items-center justify-center font-mono text-mono-sm" data-design-text-token="mono-sm">SEC</div>
+            <div>
+              <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Security &amp; Privacy</h3>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">5 utilities</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Feature Deep-Dive: PDF to PNG & QR Code Studio -->
+      <section id="qr-studio" class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-xl items-stretch">
+        <!-- Feature 1: PDF to PNG -->
+        <article class="h-full p-gutter-lg rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-[3px_4px_0_0_rgba(28,28,23,0.10)] grid grid-cols-1 sm:grid-cols-12 gap-gutter-lg items-center">
+          <div class="sm:col-span-5">
+            <div class="rounded-lg overflow-hidden border-2 border-light-on-surface bg-light-surface-container-low shadow-[2px_3px_0_0_rgba(28,28,23,0.16)]">
+              <img src="mobile/assets/image%20MP/LOSSLESS%20CONVERSION.png" alt="FileForge Mobile PDF to PNG tool screen" class="w-full h-80 object-cover object-top">
+            </div>
+          </div>
+          <div class="sm:col-span-7 flex flex-col gap-gutter-md">
+            <span class="font-mono text-mono-sm text-light-primary" data-design-text-token="mono-sm">LOSSLESS CONVERSION</span>
+            <h2 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">3-Step PDF to PNG &amp; Batch ZIP</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+              Select any PDF, convert every page into crisp lossless PNG graphics, and save individual pages or bundle them into a single ZIP archive.
+            </p>
+            <ul class="flex flex-col gap-gutter-xs font-body text-body-md text-light-on-surface">
+              <li class="flex items-center gap-gutter-xs"><span class="material-symbols-outlined text-title-md text-light-secondary" aria-hidden="true">check_circle</span><span data-design-text-token="body-md">Built-in step-by-step usage guide</span></li>
+              <li class="flex items-center gap-gutter-xs"><span class="material-symbols-outlined text-title-md text-light-secondary" aria-hidden="true">check_circle</span><span data-design-text-token="body-md">Single page or Download All as ZIP</span></li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- Feature 2: QR Code Generator -->
+        <article class="h-full p-gutter-lg rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-[3px_4px_0_0_rgba(28,28,23,0.10)] grid grid-cols-1 sm:grid-cols-12 gap-gutter-lg items-center">
+          <div class="sm:col-span-5">
+            <div class="rounded-lg overflow-hidden border-2 border-light-on-surface bg-light-surface-container-low shadow-[2px_3px_0_0_rgba(28,28,23,0.16)]">
+              <img src="mobile/assets/image%20MP/DESIGN%20STUDIO.png" alt="FileForge Mobile QR Code Generator with 45 style presets" class="w-full h-80 object-cover object-top">
+            </div>
+          </div>
+          <div class="sm:col-span-7 flex flex-col gap-gutter-md">
+            <span class="font-mono text-mono-sm text-light-primary" data-design-text-token="mono-sm">DESIGN STUDIO</span>
+            <h2 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">QR Generator with 45 Presets</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+              Create QR codes for URLs, UPI Pay, Wi-Fi, Email, or Phone across 9 themes, 52 decorative frames, custom labels, and crisp PNG or SVG export.
+            </p>
+            <ul class="flex flex-col gap-gutter-xs font-body text-body-md text-light-on-surface">
+              <li class="flex items-center gap-gutter-xs"><span class="material-symbols-outlined text-title-md text-light-secondary" aria-hidden="true">check_circle</span><span data-design-text-token="body-md">URL, UPI Pay, Wi-Fi, Text, Email &amp; Phone</span></li>
+              <li class="flex items-center gap-gutter-xs"><span class="material-symbols-outlined text-title-md text-light-secondary" aria-hidden="true">check_circle</span><span data-design-text-token="body-md">45 style presets &amp; 52 frame templates</span></li>
+            </ul>
+            <a href="index.html#/qr-generator" class="self-start inline-flex items-center gap-gutter-xs font-label text-label-md text-light-primary hover:underline" data-design-text-token="label-md">
+              <span>Try QR Studio in Browser</span>
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
+        </article>
+      </section>
+
+      <!-- How It Works: 3-Step Papercraft Workflow -->
+      <section id="how-it-works" class="flex flex-col gap-gutter-lg">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md border-b border-light-outline-variant pb-gutter-sm">
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">How Local Processing Works</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+              Three tactile steps from file selection to finished output—no queues, no accounts, and no internet required.
+            </p>
+          </div>
+          <span class="font-mono text-mono-sm text-light-secondary" data-design-text-token="mono-sm">0 KB uploaded</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+          <div class="h-full p-gutter-lg rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-[2px_3px_0_0_rgba(28,28,23,0.10)] flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span class="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-variant text-light-primary border border-light-primary font-mono text-mono-sm" data-design-text-token="mono-sm">STEP 01</span>
+              <span class="material-symbols-outlined text-headline-md text-light-primary" aria-hidden="true">folder_open</span>
+            </div>
+            <h3 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Pick a Craft Folder</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+              Choose from 52 tools across PDF, Image, Document, Compression, Conversion, and Security folders, or search in one tap.
+            </p>
+          </div>
+
+          <div class="h-full p-gutter-lg rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-[2px_3px_0_0_rgba(28,28,23,0.10)] flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span class="px-gutter-sm py-gutter-xs rounded-sm bg-light-secondary-container text-light-on-secondary-container border border-light-secondary font-mono text-mono-sm" data-design-text-token="mono-sm">STEP 02</span>
+              <span class="material-symbols-outlined text-headline-md text-light-secondary" aria-hidden="true">memory</span>
+            </div>
+            <h3 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Process in Device RAM</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+              Your file stays inside your phone or browser memory. Compression, PNG rendering, and QR styling finish in milliseconds.
+            </p>
+          </div>
+
+          <div class="h-full p-gutter-lg rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-[2px_3px_0_0_rgba(28,28,23,0.10)] flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span class="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container text-light-tertiary border border-light-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">STEP 03</span>
+              <span class="material-symbols-outlined text-headline-md text-light-tertiary" aria-hidden="true">inventory_2</span>
+            </div>
+            <h3 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Save Single or ZIP</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+              Export individual PNG, SVG, or PDF sheets directly to your Downloads folder, or bundle multi-page batches into one ZIP.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Local-First Comparison + Quick FAQ -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+        <!-- Left: Local-First vs Cloud -->
+        <div class="lg:col-span-6 p-gutter-lg rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-[3px_4px_0_0_rgba(28,28,23,0.10)] flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between border-b border-light-outline-variant pb-gutter-sm">
+            <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Why Local Workbench?</h2>
+            <span class="px-gutter-sm py-gutter-xs rounded-sm bg-light-secondary-container text-light-on-secondary-container font-mono text-mono-sm" data-design-text-token="mono-sm">Privacy Audit</span>
+          </div>
+
+          <div class="flex flex-col gap-gutter-sm">
+            <div class="p-gutter-md rounded-md bg-light-surface-container-low border border-light-outline-variant flex items-center justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Server Uploads</span>
+                <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Cloud tools queue files on remote servers</span>
+              </div>
+              <span class="px-gutter-sm py-gutter-xs rounded-sm bg-light-secondary-container text-light-on-secondary-container border border-light-secondary font-mono text-mono-sm shrink-0" data-design-text-token="mono-sm">0 KB Sent</span>
+            </div>
+
+            <div class="p-gutter-md rounded-md bg-light-surface-container-low border border-light-outline-variant flex items-center justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Offline &amp; Airplane Mode</span>
+                <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Works anywhere on Android without Wi-Fi</span>
+              </div>
+              <span class="px-gutter-sm py-gutter-xs rounded-sm bg-light-secondary-container text-light-on-secondary-container border border-light-secondary font-mono text-mono-sm shrink-0" data-design-text-token="mono-sm">100% Ready</span>
+            </div>
+
+            <div class="p-gutter-md rounded-md bg-light-surface-container-low border border-light-outline-variant flex items-center justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Paywalls &amp; Watermarks</span>
+                <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">All 52 utilities unlocked with clean exports</span>
+              </div>
+              <span class="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-variant text-light-primary border border-light-primary font-mono text-mono-sm shrink-0" data-design-text-token="mono-sm">Free &amp; Clean</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: FAQ Accordion -->
+        <div id="faq" class="lg:col-span-6 p-gutter-lg rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-[3px_4px_0_0_rgba(28,28,23,0.10)] flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between border-b border-light-outline-variant pb-gutter-sm">
+            <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Quick Questions</h2>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">FAQ</span>
+          </div>
+
+          <div class="flex flex-col gap-gutter-sm">
+            <details open class="p-gutter-md rounded-md bg-light-surface-container-low border border-light-outline-variant">
+              <summary class="font-title text-title-md text-light-on-surface cursor-pointer" data-design-text-token="title-md">Are my PDFs or photos ever uploaded?</summary>
+              <p class="font-body text-body-md text-light-on-surface-variant mt-gutter-xs" data-design-text-token="body-md">
+                Never. Both the Android app and the Web Workbench run 100% locally in your device memory, so sensitive IDs, invoices, and documents never leave your device.
+              </p>
+            </details>
+
+            <details class="p-gutter-md rounded-md bg-light-surface-container-low border border-light-outline-variant">
+              <summary class="font-title text-title-md text-light-on-surface cursor-pointer" data-design-text-token="title-md">What is the difference between the APK and Web Hub?</summary>
+              <p class="font-body text-body-md text-light-on-surface-variant mt-gutter-xs" data-design-text-token="body-md">
+                The Android APK gives you offline access to all 52 tools in a native pocket launcher, while the Web Hub adds desktop studios like PVC Card Maker and 3D Papercraft Editor.
+              </p>
+            </details>
+
+            <details class="p-gutter-md rounded-md bg-light-surface-container-low border border-light-outline-variant">
+              <summary class="font-title text-title-md text-light-on-surface cursor-pointer" data-design-text-token="title-md">Why does the upload screen mention a 20 MB limit?</summary>
+              <p class="font-body text-body-md text-light-on-surface-variant mt-gutter-xs" data-design-text-token="body-md">
+                20 MB keeps mobile RAM processing instant and lag-free on everyday Android phones—and you can still batch multiple pages into a ZIP cleanly.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bottom Papercraft CTA Banner -->
+      <section id="download" class="relative pt-gutter-xs pl-gutter-xs">
+        <div aria-hidden="true" class="absolute inset-0 top-gutter-sm left-gutter-sm rounded-lg bg-light-surface-container-high border border-light-outline-variant"></div>
+        <div class="relative rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-[4px_5px_0_0_rgba(28,28,23,0.12)] p-gutter-xl flex flex-col md:flex-row items-center justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs max-w-xl">
+            <h2 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Carry all 52 file tools offline.</h2>
+            <p class="font-body text-body-lg text-light-on-surface-variant" data-design-text-token="body-lg">
+              Install FileForge Mobile for Android or launch the browser workbench—zero accounts, zero server uploads.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-gutter-md">
+            <button id="apk-dl-btn" data-apk-trigger="true" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-sm rounded bg-light-primary text-light-on-primary border border-light-primary shadow-[2px_3px_0_0_rgba(28,28,23,0.22)] hover:-translate-y-0.5 transition-transform duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">download</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Download APK</span>
+            </button>
+            <a href="index.html" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-surface-container-low text-light-on-surface border border-light-outline-variant hover:border-light-primary font-label text-label-lg" data-design-text-token="label-lg">Try in Browser</a>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Shared Footer -->
+    <footer class="bg-light-surface-container-low border-t border-light-outline-variant mt-auto">
+      <div class="max-w-6xl mx-auto px-page-margin py-gutter-md flex flex-wrap items-center justify-between gap-gutter-sm">
+        <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">© 2026 FileForge · Mobile &amp; Web</span>
+        <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">100% Client-Side <a href="privacy.html" style="font-synthesis: weight; font-weight: 700;" class="text-light-on-surface underline underline-offset-2 hover:text-light-primary transition-colors"><strong>Privacy</strong></a> · Zero uploads</span>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Mobile Browser Landing View (below md) -->
+  <div class="flex md:hidden min-h-screen flex-col">
+
+    <!-- Mobile Header -->
+    <header class="sticky top-0 z-30 bg-light-surface border-b border-light-outline-variant">
+      <div class="px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm">
+        <a href="#mobile-top" class="flex items-center gap-gutter-xs">
+          <img src="assets/icons/Fileforge%20Logo.png" alt="FileForge Logo" class="w-8 h-8 rounded-sm object-contain border border-light-outline-variant bg-light-surface-container-lowest p-0.5 shrink-0">
+          <span class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">FileForge</span>
+          <span class="px-gutter-xs py-0.5 rounded-sm bg-light-surface-container border border-light-outline-variant font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">Mobile</span>
+        </a>
+
+        <button type="button" data-apk-trigger="true" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-light-primary text-light-on-primary border border-light-primary shadow-[2px_2px_0_0_rgba(28,28,23,0.22)]">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">download</span>
+          <span class="font-label text-label-md" data-design-text-token="label-md">Get APK</span>
+        </button>
+      </div>
+    </header>
+
+    <main id="mobile-top" class="flex-1 px-gutter-md py-gutter-lg flex flex-col gap-gutter-xl">
+
+      <!-- Hero -->
+      <section class="flex flex-col gap-gutter-md">
+        <div class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-secondary-container text-light-on-secondary-container border border-light-secondary self-start">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">verified_user</span>
+          <span class="font-label text-label-md" data-design-text-token="label-md">100% Client-Side Privacy</span>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 class="font-display text-display-lg-mobile text-light-on-surface text-balance" data-design-text-token="display-lg-mobile">
+            52 file tools in your pocket. Zero uploads.
+          </h1>
+          <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+            Compress PDFs, convert PNGs, and style QR codes offline on Android with zero tracking.
+          </p>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <button type="button" data-apk-trigger="true" class="w-full inline-flex items-center justify-center gap-gutter-sm py-gutter-sm rounded bg-light-primary text-light-on-primary border border-light-primary shadow-[2px_3px_0_0_rgba(28,28,23,0.22)]">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">android</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Download Android APK</span>
+          </button>
+          <a href="index.html" class="w-full inline-flex items-center justify-center gap-gutter-sm py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant shadow-[2px_2px_0_0_rgba(28,28,23,0.10)]">
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Open Web Workbench</span>
+          </a>
+        </div>
+
+        <!-- App Screens Pair -->
+        <div class="relative pt-gutter-xs pl-gutter-xs">
+          <div aria-hidden="true" class="absolute inset-0 top-gutter-sm left-gutter-sm rounded-lg bg-light-surface-container-high border border-light-outline-variant"></div>
+          <div class="relative rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-[3px_4px_0_0_rgba(28,28,23,0.12)] p-gutter-sm grid grid-cols-2 gap-gutter-sm">
+            <div class="rounded-md overflow-hidden border border-light-on-surface">
+              <img src="mobile/assets/image%20MP/QUICK%20UPLOAD.png" alt="FileForge Mobile upload screen" class="w-full h-64 object-cover object-top">
+            </div>
+            <div class="rounded-md overflow-hidden border border-light-on-surface">
+              <img src="mobile/assets/image%20MP/TOOL%20FOLDERS.png" alt="FileForge Mobile 8 tool folders" class="w-full h-64 object-cover object-top">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8 Categories Compact Papercraft Grid -->
+      <section class="flex flex-col gap-gutter-sm">
+        <div class="flex items-end justify-between border-b border-light-outline-variant pb-gutter-xs">
+          <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">8 Craft Folders</h2>
+          <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">All (52) tools</span>
+        </div>
+        <div class="grid grid-cols-2 gap-gutter-sm items-stretch">
+          <div class="h-full p-gutter-sm rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-[2px_3px_0_0_rgba(28,28,23,0.10)] flex items-center gap-gutter-sm">
+            <div class="w-9 h-9 shrink-0 rounded-sm bg-light-surface-variant text-light-primary border border-light-primary flex items-center justify-center font-mono text-mono-sm" data-design-text-token="mono-sm">PDF</div>
+            <div class="flex flex-col">
+              <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">PDF Tools</span>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">16 tools</span>
+            </div>
+          </div>
+
+          <div class="h-full p-gutter-sm rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-[2px_3px_0_0_rgba(28,28,23,0.10)] flex items-center gap-gutter-sm">
+            <div class="w-9 h-9 shrink-0 rounded-sm bg-light-surface-container text-light-tertiary border border-light-outline-variant flex items-center justify-center font-mono text-mono-sm" data-design-text-token="mono-sm">DOC</div>
+            <div class="flex flex-col">
+              <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Documents</span>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">5 tools</span>
+            </div>
+          </div>
+
+          <div class="h-full p-gutter-sm rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-[2px_3px_0_0_rgba(28,28,23,0.10)] flex items-center gap-gutter-sm">
+            <div class="w-9 h-9 shrink-0 rounded-sm bg-light-secondary-container text-light-on-secondary-container border border-light-secondary flex items-center justify-center font-mono text-mono-sm" data-design-text-token="mono-sm">IMG</div>
+            <div class="flex flex-col">
+              <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Image Tools</span>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">15 tools</span>
+            </div>
+          </div>
+
+          <div class="h-full p-gutter-sm rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-[2px_3px_0_0_rgba(28,28,23,0.10)] flex items-center gap-gutter-sm">
+            <div class="w-9 h-9 shrink-0 rounded-sm bg-light-surface-container text-light-secondary border border-light-outline-variant flex items-center justify-center font-mono text-mono-sm" data-design-text-token="mono-sm">UTIL</div>
+            <div class="flex flex-col">
+              <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Utilities</span>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">8 tools</span>
+            </div>
+          </div>
+
+          <div class="h-full p-gutter-sm rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-[2px_3px_0_0_rgba(28,28,23,0.10)] flex items-center gap-gutter-sm">
+            <div class="w-9 h-9 shrink-0 rounded-sm bg-light-surface-container text-light-primary border border-light-outline-variant flex items-center justify-center font-mono text-mono-sm" data-design-text-token="mono-sm">ZIP</div>
+            <div class="flex flex-col">
+              <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Compress</span>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">3 tools</span>
+            </div>
+          </div>
+
+          <div class="h-full p-gutter-sm rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-[2px_3px_0_0_rgba(28,28,23,0.10)] flex items-center gap-gutter-sm">
+            <div class="w-9 h-9 shrink-0 rounded-sm bg-light-secondary-container text-light-on-secondary-container border border-light-secondary flex items-center justify-center font-mono text-mono-sm" data-design-text-token="mono-sm">CNV</div>
+            <div class="flex flex-col">
+              <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Convert</span>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">14 tools</span>
+            </div>
+          </div>
+
+          <div class="h-full p-gutter-sm rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-[2px_3px_0_0_rgba(28,28,23,0.10)] flex items-center gap-gutter-sm">
+            <div class="w-9 h-9 shrink-0 rounded-sm bg-light-surface-container text-light-tertiary border border-light-outline-variant flex items-center justify-center font-mono text-mono-sm" data-design-text-token="mono-sm">EDIT</div>
+            <div class="flex flex-col">
+              <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Editing</span>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">10 tools</span>
+            </div>
+          </div>
+
+          <div class="h-full p-gutter-sm rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-[2px_3px_0_0_rgba(28,28,23,0.10)] flex items-center gap-gutter-sm">
+            <div class="w-9 h-9 shrink-0 rounded-sm bg-light-surface-variant text-light-primary border border-light-primary flex items-center justify-center font-mono text-mono-sm" data-design-text-token="mono-sm">SEC</div>
+            <div class="flex flex-col">
+              <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Security</span>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">5 tools</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Interactive Feature Tabs: Lossless Conversion vs Design Studio -->
+      <section class="flex flex-col gap-gutter-sm">
+        <div role="tablist" aria-label="Featured tools" class="grid grid-cols-2 gap-gutter-xs p-gutter-xs rounded-md bg-light-surface-container-low border border-light-outline-variant">
+          <button id="tab-lossless" type="button" role="tab" aria-selected="true" aria-controls="panel-lossless" class="px-gutter-sm py-gutter-sm rounded-sm bg-light-primary text-light-on-primary border border-light-primary shadow-[1px_2px_0_0_rgba(28,28,23,0.18)] flex items-center justify-center gap-gutter-xs transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">picture_as_pdf</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Lossless Conversion</span>
+          </button>
+
+          <button id="tab-design-studio" type="button" role="tab" aria-selected="false" aria-controls="panel-design-studio" class="px-gutter-sm py-gutter-sm rounded-sm bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant flex items-center justify-center gap-gutter-xs transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md text-light-secondary" aria-hidden="true">qr_code_2</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Design Studio</span>
+          </button>
+        </div>
+
+        <article id="panel-lossless" role="tabpanel" aria-labelledby="tab-lossless" class="p-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-[3px_4px_0_0_rgba(28,28,23,0.10)] flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <span class="px-gutter-sm py-0.5 rounded-sm bg-light-surface-variant text-light-primary border border-light-primary font-mono text-mono-sm" data-design-text-token="mono-sm">LOSSLESS CONVERSION</span>
+            <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">picture_as_pdf</span>
+          </div>
+          <h3 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">3-Step PDF to PNG &amp; ZIP</h3>
+          <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+            Convert every PDF page into crisp lossless PNG graphics and save individual sheets or bundle all pages into one ZIP.
+          </p>
+          <div class="p-gutter-sm rounded-md border-2 border-dashed border-light-outline bg-light-surface-container-low">
+            <div class="max-w-[260px] mx-auto rounded-md overflow-hidden border-2 border-light-on-surface bg-light-surface-container-lowest shadow-[2px_3px_0_0_rgba(28,28,23,0.16)]">
+              <img src="mobile/assets/image%20MP/LOSSLESS%20CONVERSION.png" alt="PDF to PNG mobile screen" class="w-full h-auto block">
+            </div>
+          </div>
+          <ul class="flex flex-col gap-gutter-xs pt-gutter-xs">
+            <li class="flex items-center gap-gutter-xs font-body text-body-md text-light-on-surface">
+              <span class="material-symbols-outlined text-title-md text-light-secondary" aria-hidden="true">check_circle</span>
+              <span data-design-text-token="body-md">Built-in step-by-step usage guide</span>
+            </li>
+            <li class="flex items-center gap-gutter-xs font-body text-body-md text-light-on-surface">
+              <span class="material-symbols-outlined text-title-md text-light-secondary" aria-hidden="true">check_circle</span>
+              <span data-design-text-token="body-md">Single page or Download All as ZIP</span>
+            </li>
+          </ul>
+        </article>
+
+        <article id="panel-design-studio" role="tabpanel" aria-labelledby="tab-design-studio" hidden class="p-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-[3px_4px_0_0_rgba(28,28,23,0.10)] flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <span class="px-gutter-sm py-0.5 rounded-sm bg-light-secondary-container text-light-on-secondary-container border border-light-secondary font-mono text-mono-sm" data-design-text-token="mono-sm">DESIGN STUDIO</span>
+            <span class="material-symbols-outlined text-title-md text-light-secondary" aria-hidden="true">qr_code_2</span>
+          </div>
+          <h3 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">QR Generator (45 Presets)</h3>
+          <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+            Create styled QR codes for URLs, UPI Pay, Wi-Fi, Email, or Phone across 9 themes and 52 decorative frames with PNG &amp; SVG export.
+          </p>
+          <div class="p-gutter-sm rounded-md border-2 border-dashed border-light-outline bg-light-surface-container-low">
+            <div class="max-w-[260px] mx-auto rounded-md overflow-hidden border-2 border-light-on-surface bg-light-surface-container-lowest shadow-[2px_3px_0_0_rgba(28,28,23,0.16)]">
+              <img src="mobile/assets/image%20MP/DESIGN%20STUDIO.png" alt="QR Code Generator mobile screen" class="w-full h-auto block">
+            </div>
+          </div>
+          <ul class="flex flex-col gap-gutter-xs pt-gutter-xs">
+            <li class="flex items-center gap-gutter-xs font-body text-body-md text-light-on-surface">
+              <span class="material-symbols-outlined text-title-md text-light-secondary" aria-hidden="true">check_circle</span>
+              <span data-design-text-token="body-md">URL, UPI Pay, Wi-Fi, Text &amp; Email</span>
+            </li>
+            <li class="flex items-center gap-gutter-xs font-body text-body-md text-light-on-surface">
+              <span class="material-symbols-outlined text-title-md text-light-secondary" aria-hidden="true">check_circle</span>
+              <span data-design-text-token="body-md">45 style presets &amp; 52 frame templates</span>
+            </li>
+          </ul>
+          <a href="index.html#/qr-generator" class="self-start inline-flex items-center gap-gutter-xs font-label text-label-md text-light-primary hover:underline pt-gutter-xs" data-design-text-token="label-md">
+            <span>Open QR Studio</span>
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+          </a>
+        </article>
+      </section>
+
+      <!-- 3-Step Local Processing -->
+      <section class="flex flex-col gap-gutter-sm">
+        <div class="flex items-end justify-between gap-gutter-sm border-b border-light-outline-variant pb-gutter-xs">
+          <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">How It Works</h2>
+          <span class="font-mono text-mono-sm text-light-secondary shrink-0" data-design-text-token="mono-sm">0 KB uploaded</span>
+        </div>
+        <div class="flex flex-col gap-gutter-sm">
+          <div class="p-gutter-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-[2px_3px_0_0_rgba(28,28,23,0.10)] flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <span class="px-gutter-sm py-0.5 rounded-sm bg-light-surface-variant text-light-primary border border-light-primary font-mono text-mono-sm" data-design-text-token="mono-sm">STEP 01</span>
+              <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">folder_open</span>
+            </div>
+            <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Pick a Craft Folder</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Choose from 52 offline tools across 8 folders or drop a file directly.</p>
+          </div>
+
+          <div class="p-gutter-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-[2px_3px_0_0_rgba(28,28,23,0.10)] flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <span class="px-gutter-sm py-0.5 rounded-sm bg-light-secondary-container text-light-on-secondary-container border border-light-secondary font-mono text-mono-sm" data-design-text-token="mono-sm">STEP 02</span>
+              <span class="material-symbols-outlined text-title-md text-light-secondary" aria-hidden="true">memory</span>
+            </div>
+            <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Process in Device RAM</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Compression, PNG rendering, and QR styling finish locally with zero uploads.</p>
+          </div>
+
+          <div class="p-gutter-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-[2px_3px_0_0_rgba(28,28,23,0.10)] flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <span class="px-gutter-sm py-0.5 rounded-sm bg-light-surface-container text-light-tertiary border border-light-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">STEP 03</span>
+              <span class="material-symbols-outlined text-title-md text-light-tertiary" aria-hidden="true">inventory_2</span>
+            </div>
+            <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Save Single or ZIP</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Export clean PNG, SVG, or PDF sheets, or bundle multi-page batches into one ZIP.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quick FAQ -->
+      <section class="flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Quick Questions</h2>
+        <div class="flex flex-col gap-gutter-xs">
+          <details open class="p-gutter-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant">
+            <summary class="font-title text-title-md text-light-on-surface cursor-pointer" data-design-text-token="title-md">Are my files ever uploaded?</summary>
+            <p class="font-body text-body-md text-light-on-surface-variant mt-gutter-xs" data-design-text-token="body-md">Never. All 52 tools run locally on your phone with zero server uploads.</p>
+          </details>
+          <details class="p-gutter-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant">
+            <summary class="font-title text-title-md text-light-on-surface cursor-pointer" data-design-text-token="title-md">Does it work offline?</summary>
+            <p class="font-body text-body-md text-light-on-surface-variant mt-gutter-xs" data-design-text-token="body-md">Yes, the Android APK works completely offline, even in airplane mode.</p>
+          </details>
+        </div>
+      </section>
+
+      <!-- Bottom Download Card -->
+      <section id="mobile-download" class="p-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-[3px_4px_0_0_rgba(28,28,23,0.12)] flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Carry all 52 tools offline.</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Install the Android APK or open the browser workbench anytime.</p>
+        <button id="mobile-apk-dl-btn" type="button" data-apk-trigger="true" class="w-full inline-flex items-center justify-center gap-gutter-sm py-gutter-sm rounded bg-light-primary text-light-on-primary border border-light-primary shadow-[2px_3px_0_0_rgba(28,28,23,0.22)]">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">download</span>
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Download APK</span>
+        </button>
+      </section>
+
+    </main>
+
+    <footer id="mobile-footer" class="bg-light-surface-container-low border-t border-light-outline-variant px-gutter-md py-gutter-md flex items-center justify-between">
+      <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">© 2026 FileForge</span>
+      <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md"><a href="privacy.html" style="font-synthesis: weight; font-weight: 700;" class="text-light-on-surface underline underline-offset-2 hover:text-light-primary transition-colors"><strong>Privacy</strong></a> · Zero uploads</span>
+    </footer>
+  </div>
+
+  <!-- Papercraft Desktop / iOS Info Popup (APK Download restricted to Android browsers) -->
+  <div id="apk-info-modal" hidden role="dialog" aria-modal="true" aria-labelledby="apk-modal-title" class="fixed inset-0 z-50 flex items-center justify-center p-gutter-md">
+    <div id="apk-modal-backdrop" class="absolute inset-0 bg-light-on-surface/55"></div>
+    <div class="relative w-full max-w-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-[4px_5px_0_0_rgba(28,28,23,0.22)] overflow-hidden">
+      <div class="px-gutter-lg py-gutter-md bg-light-surface-container-low border-b border-light-outline-variant flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-8 h-8 rounded-sm bg-light-surface-variant text-light-primary border border-light-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">smartphone</span>
+          </div>
+          <h3 id="apk-modal-title" class="font-headline text-headline-md text-light-on-surface">FileForge Android App</h3>
+        </div>
+        <button id="apk-modal-close-x" type="button" aria-label="Close modal" class="w-8 h-8 rounded-sm border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:text-light-on-surface hover:border-light-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <div class="p-gutter-lg flex flex-col items-center text-center gap-gutter-sm">
+        <div class="w-14 h-14 rounded-full bg-light-surface-variant border border-light-primary text-light-primary flex items-center justify-center mb-gutter-xs">
+          <span class="material-symbols-outlined text-headline-lg" aria-hidden="true">android</span>
+        </div>
+        <p id="apk-modal-message-1" class="font-title text-title-md text-light-on-surface">
+          This APK is designed for Android mobile devices only.
+        </p>
+        <p id="apk-modal-message-2" class="font-body text-body-md text-light-on-surface-variant">
+          Please open this website on your Android phone to download and install the app.
+        </p>
+        <span id="apk-modal-device-tag" class="mt-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-low border border-light-outline-variant font-mono text-mono-sm text-light-on-surface-variant">
+          Android 5.0+ (APK) · 100% Client-Side Privacy
+        </span>
+      </div>
+
+      <div class="px-gutter-lg py-gutter-md bg-light-surface-container-low border-t border-light-outline-variant flex flex-wrap items-center justify-center gap-gutter-sm">
+        <a href="index.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:border-light-primary font-label text-label-md">
+          <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">open_in_new</span>
+          <span>Open Web Workbench</span>
+        </a>
+        <button id="apk-modal-close-btn" type="button" class="inline-flex items-center justify-center px-gutter-xl py-gutter-sm rounded bg-light-primary text-light-on-primary border border-light-primary shadow-[2px_3px_0_0_rgba(28,28,23,0.22)] font-label text-label-lg">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Banner for Android APK Download Status -->
+  <div id="apk-toast" hidden role="status" aria-live="polite" class="fixed bottom-gutter-lg left-1/2 -translate-x-1/2 z-50 px-gutter-lg py-gutter-sm rounded-md bg-light-on-surface text-light-surface border border-light-on-surface shadow-[3px_4px_0_0_rgba(28,28,23,0.25)] font-label text-label-md flex items-center gap-gutter-xs max-w-[90vw]">
+    <span class="material-symbols-outlined text-title-md text-light-secondary-container" aria-hidden="true">download_done</span>
+    <span id="apk-toast-text">Starting FileForge-Mobile.apk download...</span>
+  </div>
+
+  <script>
+    (function () {
+      // 1. Mobile interactive feature tabs (Lossless Conversion vs Design Studio)
+      const tabLossless = document.getElementById('tab-lossless');
+      const tabStudio = document.getElementById('tab-design-studio');
+      const panelLossless = document.getElementById('panel-lossless');
+      const panelStudio = document.getElementById('panel-design-studio');
+
+      if (tabLossless && tabStudio && panelLossless && panelStudio) {
+        const activeClasses = ['bg-light-primary', 'text-light-on-primary', 'border-light-primary', 'shadow-[1px_2px_0_0_rgba(28,28,23,0.18)]'];
+        const inactiveClasses = ['bg-light-surface-container-lowest', 'text-light-on-surface', 'border-light-outline-variant'];
+
+        function selectTab(activeTab, inactiveTab, showPanel, hidePanel) {
+          activeTab.setAttribute('aria-selected', 'true');
+          inactiveTab.setAttribute('aria-selected', 'false');
+
+          activeTab.classList.remove(...inactiveClasses);
+          activeTab.classList.add(...activeClasses);
+          const activeIcon = activeTab.querySelector('.material-symbols-outlined');
+          if (activeIcon) activeIcon.classList.remove('text-light-secondary', 'text-light-primary');
+
+          inactiveTab.classList.remove(...activeClasses);
+          inactiveTab.classList.add(...inactiveClasses);
+          const inactiveIcon = inactiveTab.querySelector('.material-symbols-outlined');
+          if (inactiveIcon) {
+            inactiveIcon.classList.add(inactiveTab === tabStudio ? 'text-light-secondary' : 'text-light-primary');
+          }
+
+          showPanel.hidden = false;
+          hidePanel.hidden = true;
+        }
+
+        tabLossless.addEventListener('click', function () {
+          selectTab(tabLossless, tabStudio, panelLossless, panelStudio);
+        });
+
+        tabStudio.addEventListener('click', function () {
+          selectTab(tabStudio, tabLossless, panelStudio, panelLossless);
+        });
+      }
+
+      // 2. Smart APK Download Handler (Download on Android only; show info popup on Desktop / iOS)
+      const APK_URL = 'assets/FileForge-Mobile.apk';
+      const APK_FILENAME = 'FileForge-Mobile.apk';
+      let isTriggeringApkDownload = false;
+      let toastTimer = null;
+
+      function detectDeviceType() {
+        const ua = navigator.userAgent || '';
+        const platform = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
+        const maxTouchPoints = navigator.maxTouchPoints || 0;
+
+        if (/Android/i.test(ua) || /Android/i.test(platform)) {
+          return 'android';
+        }
+        if (/iPad|iPhone|iPod/.test(ua) || (/MacIntel/i.test(platform) && maxTouchPoints > 1)) {
+          return 'ios';
+        }
+        return 'desktop';
+      }
+
+      function showToast(message) {
+        const toast = document.getElementById('apk-toast');
+        const text = document.getElementById('apk-toast-text');
+        if (!toast || !text) return;
+        text.textContent = message;
+        toast.hidden = false;
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toast.hidden = true;
+        }, 3500);
+      }
+
+      const modal = document.getElementById('apk-info-modal');
+      const modalTitle = document.getElementById('apk-modal-title');
+      const msg1 = document.getElementById('apk-modal-message-1');
+      const msg2 = document.getElementById('apk-modal-message-2');
+      const tag = document.getElementById('apk-modal-device-tag');
+      const closeBtn = document.getElementById('apk-modal-close-btn');
+      const closeX = document.getElementById('apk-modal-close-x');
+      const backdrop = document.getElementById('apk-modal-backdrop');
+
+      function openApkModal(device) {
+        if (!modal) return;
+        if (device === 'ios') {
+          if (modalTitle) modalTitle.textContent = 'Android Application';
+          if (msg1) msg1.textContent = 'The FileForge APK is designed for Android devices only.';
+          if (msg2) msg2.textContent = 'iOS does not support installing APK packages. You can continue using all tools directly in Safari on this iPhone or iPad.';
+          if (tag) tag.textContent = 'Android devices only · 100% Client-Side Privacy';
+        } else {
+          if (modalTitle) modalTitle.textContent = 'FileForge Android App';
+          if (msg1) msg1.textContent = 'This APK is designed for Android mobile devices only.';
+          if (msg2) msg2.textContent = 'Please open this website on your Android phone to download and install the app.';
+          if (tag) tag.textContent = 'Android 5.0+ (APK) · 100% Client-Side Privacy';
+        }
+        modal.hidden = false;
+        document.body.style.overflow = 'hidden';
+        if (closeBtn) closeBtn.focus();
+      }
+
+      function closeApkModal() {
+        if (!modal || modal.hidden) return;
+        modal.hidden = true;
+        document.body.style.overflow = '';
+      }
+
+      if (closeBtn) closeBtn.addEventListener('click', closeApkModal);
+      if (closeX) closeX.addEventListener('click', closeApkModal);
+      if (backdrop) backdrop.addEventListener('click', closeApkModal);
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeApkModal();
+      });
+
+      function handleGetApkClick(e) {
+        if (e) e.preventDefault();
+        const device = detectDeviceType();
+
+        if (device === 'android') {
+          if (isTriggeringApkDownload) return;
+          isTriggeringApkDownload = true;
+          setTimeout(function () { isTriggeringApkDownload = false; }, 3000);
+
+          if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+            showToast('You are offline. Connect to the internet to download the APK.');
+            return;
+          }
+
+          showToast('Starting FileForge-Mobile.apk download...');
+          const link = document.createElement('a');
+          link.href = APK_URL;
+          link.setAttribute('download', APK_FILENAME);
+          link.setAttribute('rel', 'noopener noreferrer');
+          document.body.appendChild(link);
+          link.click();
+          setTimeout(function () {
+            if (link.parentElement) link.parentElement.removeChild(link);
+          }, 1500);
+        } else {
+          openApkModal(device);
+        }
+      }
+
+      document.querySelectorAll('[data-apk-trigger="true"]').forEach(function (el) {
+        el.addEventListener('click', handleGetApkClick);
+      });
+    })();
+  </script>
+
+</body></html>
