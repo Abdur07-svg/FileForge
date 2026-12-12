@@ -15,11 +15,11 @@
     const moon = document.getElementById('theme-icon-moon');
     if (sun && moon) {
       if (theme === 'dark') {
-        sun.classList.add('hidden');
-        moon.classList.remove('hidden');
-      } else {
         sun.classList.remove('hidden');
         moon.classList.add('hidden');
+      } else {
+        sun.classList.add('hidden');
+        moon.classList.remove('hidden');
       }
     }
   }
