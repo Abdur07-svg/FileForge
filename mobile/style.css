@@ -2012,6 +2012,92 @@ body.in-subview #mobile-top-header,
   color: var(--text-primary);
 }
 
+.mobile-info-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mobile-info-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border-subtle, var(--border-color));
+}
+
+.mobile-info-tag {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+}
+
+.mobile-storage-box {
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mobile-cap-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+.mobile-cap-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+}
+
+.mobile-cap-badge {
+  flex-shrink: 0;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+}
+
+.mobile-cap-badge.is-supported {
+  background: rgba(44, 105, 78, 0.14);
+  color: #2c694e;
+  border-color: rgba(44, 105, 78, 0.45);
+}
+
+[data-theme="dark"] .mobile-cap-badge.is-supported {
+  color: #95d4b3;
+}
+
+.mobile-cap-badge.is-unavailable {
+  background: rgba(217, 119, 6, 0.14);
+  color: #b45309;
+  border-color: rgba(217, 119, 6, 0.45);
+}
+
+[data-theme="dark"] .mobile-cap-badge.is-unavailable {
+  color: #fabb58;
+}
+
 @media (min-width: 601px) {
   .mobile-app-wrap {
     border-left: 1px solid var(--border-color);

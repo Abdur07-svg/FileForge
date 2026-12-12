@@ -334,7 +334,7 @@
         <div class="settings-section-title">App Information</div>
         <div class="settings-card" style="padding: 14px 16px; font-size: 0.82rem; color: var(--text-secondary);">
           <div style="font-weight: 700; color: var(--text-primary); margin-bottom: 2px;">FileForge Mobile for Android</div>
-          <div>Version 1.9.2 (Release Build) • Developed by Abdur</div>
+          <div>Version 1.12.1 (Release Build) • Developed by Abdur</div>
           <div style="margin-top: 4px; font-size: 0.76rem; color: var(--text-muted);">&copy; 2026 FileForge • 100% Client-Side Privacy</div>
         </div>
       </div>
@@ -348,59 +348,46 @@
         </div>
 
         <div class="info-doc-body">
-          <p>
-            FileForge is a browser-based file utility platform designed to make everyday file conversion, compression, editing, and file management simple and convenient.
-          </p>
+          <div class="info-card-callout">
+            <strong>Everyday file tools without server queues or accounts.</strong> All 52 tools in FileForge Mobile run locally on your Android phone—even offline in airplane mode.
+          </div>
 
-          <p>
-            FileForge provides tools for working with PDFs, images, ZIP files, and other supported file formats. Depending on the tool and platform, users can compress, convert, resize, merge, split, extract, preview, organize, and process files directly on their device.
-          </p>
-
-          <p>
-            Our goal is to provide a simple and practical file-processing experience without requiring users to create an account or use complicated software.
-          </p>
-
-          <div style="background: var(--bg-surface-elevated); padding: 12px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); margin: 12px 0;">
-            <div style="font-weight: 700; color: var(--text-primary); margin-bottom: 6px;">FileForge is designed around:</div>
-            <ul style="margin: 0; padding-left: 18px; color: var(--text-secondary); font-size: 0.85rem;">
-              <li>Simple and easy-to-use tools</li>
-              <li>Fast file processing</li>
-              <li>Local, browser-based processing where supported</li>
-              <li>No unnecessary account creation</li>
-              <li>No unnecessary permissions</li>
-              <li>Clean and user-friendly interface</li>
-              <li>Desktop and mobile support</li>
+          <div class="mobile-info-card">
+            <div class="mobile-info-card-header">
+              <h3 style="margin: 0;">Designed around speed &amp; privacy</h3>
+              <span class="mobile-info-tag">52 Offline Tools</span>
+            </div>
+            <ul class="info-doc-list">
+              <li><strong>100% local processing:</strong> Operations run directly in device memory using bundled JavaScript, Canvas, and WebAssembly engines.</li>
+              <li><strong>Zero accounts or paywalls:</strong> Open any PDF, image, ZIP, or QR utility immediately with minimal Android permissions.</li>
+              <li><strong>Touch-first pocket workflow:</strong> Open PDFs or photos directly from WhatsApp/File Manager or pick multiple files cleanly.</li>
             </ul>
           </div>
 
-          <p>
-            Many FileForge tools process files directly inside the browser or on the device. The exact processing method may vary depending on the tool, browser, operating system, and third-party libraries used.
-          </p>
+          <div class="mobile-info-card">
+            <div class="mobile-info-card-header">
+              <h3 style="margin: 0;">Important safety reminders</h3>
+              <span class="mobile-info-tag">Best Practices</span>
+            </div>
+            <ul class="info-doc-list">
+              <li>Always keep an original backup copy of critical documents before compressing, cropping, merging, or converting formats.</li>
+              <li>You remain responsible for verifying generated outputs and ensuring you have permission to process selected files.</li>
+              <li>Some conversions may alter metadata, embedded fonts, transparency, or PDF structure depending on file complexity.</li>
+            </ul>
+          </div>
 
-          <p>
-            FileForge Mobile is the dedicated Android version of FileForge, optimized for touch devices and frequently used file-processing tools.
-          </p>
-
-          <p>
-            Users remain responsible for the files they select, process, download, share, or otherwise use with FileForge.
-          </p>
-
-          <p>
-            Always keep an original copy of important files before compression, conversion, editing, splitting, merging, or other processing.
-          </p>
-
-          <p>
-            FileForge is a file utility tool and does not guarantee that every generated file will preserve every feature, structure, metadata field, formatting element, or functionality of the original file.
-          </p>
-
-          <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 12px;">
-            FileForge uses third-party open-source libraries where required for certain file-processing features. The respective licenses and notices of those components apply.
-          </p>
-
-          <div style="border-top: 1px solid var(--border-color); padding-top: 14px; margin-top: 14px; font-size: 0.8rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 8px;">
-            <div><strong>Version:</strong> 1.9.2</div>
-            <div><strong>Developed by:</strong> Abdur</div>
-            <div><strong>Copyright:</strong> &copy; 2026 FileForge</div>
+          <div class="mobile-info-card">
+            <div class="mobile-info-card-header">
+              <h3 style="margin: 0;">Open-source credits &amp; build</h3>
+              <span class="mobile-info-tag">v1.12.1</span>
+            </div>
+            <p>
+              FileForge Mobile bundles trusted open-source client-side libraries (<strong>PDF.js</strong>, <strong>pdf-lib</strong>, <strong>JSZip</strong>, <strong>qr-code-styling</strong>) inside the APK so tools work offline.
+            </p>
+            <div style="font-size: 0.8rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 4px;">
+              <div><strong>Version:</strong> 1.12.1 &bull; <strong>Developed by:</strong> Abdur</div>
+              <div><strong>Copyright:</strong> &copy; 2026 FileForge</div>
+            </div>
           </div>
         </div>
         <div class="settings-footer-text">FileForge Mobile • 100% Client-Side Privacy</div>
@@ -411,77 +398,119 @@
           <button type="button" class="mobile-back-btn" aria-label="Back to Settings">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
           </button>
-          <h2 class="mobile-tool-header-title">Privacy Policy</h2>
+          <h2 class="mobile-tool-header-title">Privacy Center</h2>
         </div>
 
         <div class="info-doc-body">
-          <div style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 12px;">Last Updated: December 2026</div>
+          <div style="font-size: 0.78rem; color: var(--text-muted);">Privacy Center · 0 KB Uploaded · Last Updated: Dec 2026</div>
 
           <div class="info-card-callout">
-            FileForge's local file-processing tools process files directly on the user's device or browser. These files are not intentionally uploaded to FileForge or third-party servers for processing.
+            <strong>Your files stay on this phone.</strong> Nothing is uploaded to FileForge or third-party servers. No account is required, and no user files or passwords are stored persistently.
           </div>
 
-          <p>
-            FileForge respects your privacy. This Privacy Policy explains how FileForge handles files, information, preferences, and other data when you use FileForge.
-          </p>
+          <div class="mobile-info-card">
+            <div class="mobile-info-card-header">
+              <h3 style="margin: 0;">What happens to your files</h3>
+              <span class="mobile-info-tag">100% Local RAM</span>
+            </div>
+            <p>
+              When you pick or share a file from File Manager or WhatsApp, the app reads it into temporary device RAM as an <code>ArrayBuffer</code> or <code>Blob</code> and processes it locally using bundled JavaScript, Canvas, <code>PDF.js</code>, <code>pdf-lib</code>, <code>JSZip</code>, and Web Workers.
+            </p>
+            <p>
+              Exported PDFs, images, QR codes, and ZIP files save directly to your Android Downloads folder through Android's native saver—never through cloud upload servers.
+            </p>
+          </div>
 
-          <h3>1. Files You Select</h3>
-          <p>
-            FileForge is designed so that many file-processing operations can be performed directly in your browser or on your device.
-          </p>
-          <p>For tools that support local processing:</p>
-          <ul class="info-doc-list">
-            <li>Files selected through the Android system file picker are processed directly on your device.</li>
-            <li>Files are not intentionally uploaded to a FileForge server for processing.</li>
-            <li>Temporary processing data exists only in temporary device memory (RAM) while the tool is being used.</li>
-            <li>Temporary data and memory allocations are released when no longer required or when leaving the tool.</li>
-          </ul>
+          <div class="mobile-info-card">
+            <div class="mobile-info-card-header">
+              <h3 style="margin: 0;">What the network is used for</h3>
+              <span class="mobile-info-tag">Offline Ready</span>
+            </div>
+            <p>
+              All 52 utilities and core vendor engines are bundled right inside the APK, so processing works offline even in airplane mode. Network access is never used to upload your files; external links (like GitHub) only open if you tap them.
+            </p>
+          </div>
 
-          <h3>2. File Storage</h3>
-          <p>
-            FileForge does not intentionally store uploaded files permanently as part of its normal local-processing workflow. Downloaded/exported files are controlled by the Android operating system and saved directly into your device's Downloads directory.
-          </p>
+          <div class="mobile-info-card">
+            <div class="mobile-info-card-header">
+              <h3 style="margin: 0;">What is stored on this device</h3>
+              <span class="mobile-info-tag">No File Persistence</span>
+            </div>
+            <p>
+              FileForge never saves your uploaded PDFs, photos, extracted text, or PDF passwords in persistent storage. Only lightweight app UI preferences live locally:
+            </p>
+            <ul class="info-doc-list">
+              <li><strong>Dark Mode (<code>fileforge_mobile_theme</code>):</strong> Remembers Light or Dark theme.</li>
+              <li><strong>Haptic &amp; Exit Confirm:</strong> Remembers vibration and back-exit confirmation toggles.</li>
+              <li><strong>Tool UI presets:</strong> Optional QR styling settings stored locally only.</li>
+            </ul>
+            <div class="mobile-storage-box">
+              <div>
+                <div style="font-weight: 700; color: var(--text-primary); font-size: 0.84rem;">App Preferences Stored</div>
+                <div id="mobile-storage-summary" style="font-size: 0.76rem; color: var(--text-muted); word-break: break-word;">Checking local preferences...</div>
+              </div>
+              <button type="button" id="mobile-clear-local-data-btn" class="btn btn-secondary" style="width: 100%; justify-content: center;">Reset App Preferences</button>
+            </div>
+          </div>
 
-          <h3>3. Personal Information &amp; Minimal Permissions</h3>
-          <p>
-            Core FileForge tools do not require users to create an account, log in, or provide personal details (name, email, phone number, government ID, passwords, or payment details). FileForge requests minimal permissions and uses Android's native Storage Access Framework picker.
-          </p>
+          <div class="mobile-info-card">
+            <div class="mobile-info-card-header">
+              <h3 style="margin: 0;">Device capabilities check</h3>
+              <span class="mobile-info-tag">Live Diagnostics</span>
+            </div>
+            <p>Live check of local engines supported inside your Android WebView right now:</p>
+            <div class="mobile-cap-grid">
+              <div class="mobile-cap-item">
+                <div>
+                  <div style="font-weight: 700; color: var(--text-primary); font-size: 0.84rem;">Web Workers</div>
+                  <div style="font-size: 0.74rem; color: var(--text-muted);">Background PDF &amp; batch tasks</div>
+                </div>
+                <span id="mobile-cap-workers" class="mobile-cap-badge">Checking...</span>
+              </div>
+              <div class="mobile-cap-item">
+                <div>
+                  <div style="font-weight: 700; color: var(--text-primary); font-size: 0.84rem;">OffscreenCanvas</div>
+                  <div style="font-size: 0.74rem; color: var(--text-muted);">Off-thread image processing</div>
+                </div>
+                <span id="mobile-cap-offscreen" class="mobile-cap-badge">Checking...</span>
+              </div>
+              <div class="mobile-cap-item">
+                <div>
+                  <div style="font-weight: 700; color: var(--text-primary); font-size: 0.84rem;">Web Crypto</div>
+                  <div style="font-size: 0.74rem; color: var(--text-muted);">Local SHA-256 checksums</div>
+                </div>
+                <span id="mobile-cap-crypto" class="mobile-cap-badge">Checking...</span>
+              </div>
+              <div class="mobile-cap-item">
+                <div>
+                  <div style="font-weight: 700; color: var(--text-primary); font-size: 0.84rem;">WebP Encoding</div>
+                  <div style="font-size: 0.74rem; color: var(--text-muted);">Export compressed WebP images</div>
+                </div>
+                <span id="mobile-cap-webp" class="mobile-cap-badge">Checking...</span>
+              </div>
+              <div class="mobile-cap-item">
+                <div>
+                  <div style="font-weight: 700; color: var(--text-primary); font-size: 0.84rem;">Local FileReader</div>
+                  <div style="font-size: 0.74rem; color: var(--text-muted);">Read selected files in phone RAM</div>
+                </div>
+                <span id="mobile-cap-filereader" class="mobile-cap-badge">Checking...</span>
+              </div>
+            </div>
+          </div>
 
-          <h3>4. Local Preferences</h3>
-          <p>
-            FileForge may store basic UI preferences locally in device storage, such as:
-          </p>
-          <ul class="info-doc-list">
-            <li>Dark Mode preference</li>
-            <li>Haptic Feedback preference</li>
-            <li>Confirm Before Exit preference</li>
-          </ul>
-          <p>These preferences are completely separate from processed files.</p>
-
-          <h3>5. No File Persistence</h3>
-          <p>
-            FileForge does not use persistent local storage (localStorage, IndexedDB, or cache) to save user documents, uploaded files, generated PDFs, images, passwords, or extracted contents.
-          </p>
-
-          <h3>6. Cookies, Analytics and Tracking</h3>
-          <p>
-            The core FileForge mobile application does not include third-party tracking cookies, behavioral analytics, or advertising telemetry SDKs.
-          </p>
-
-          <h3>7. Third-Party Open Source Libraries</h3>
-          <p>
-            FileForge uses verified open-source libraries (PDF.js, pdf-lib, JSZip) bundled locally within the APK package.
-          </p>
-
-          <h3>8. External Links &amp; Android Limitations</h3>
-          <p>
-            When following external links, the respective external privacy policies apply. While local processing minimizes file transfers, users should avoid processing sensitive documents on insecure devices.
-          </p>
-
-          <h3>9. Contact</h3>
-          <p>
-            For privacy inquiries, contact: <a href="mailto:support@fileforge.app" style="color: var(--color-primary);">support@fileforge.app</a>
-          </p>
+          <div class="mobile-info-card">
+            <div class="mobile-info-card-header">
+              <h3 style="margin: 0;">Processing limitations &amp; contact</h3>
+              <span class="mobile-info-tag">Transparency</span>
+            </div>
+            <ul class="info-doc-list">
+              <li><strong>Phone RAM limits:</strong> Very large multi-hundred-page PDFs or huge raw photos can hit Android WebView memory limits.</li>
+              <li><strong>Encrypted PDFs &amp; OCR:</strong> Password-locked PDFs require unlocking locally first, and scanned image PDFs do not run offline OCR.</li>
+            </ul>
+            <p>
+              Questions? Email <a href="mailto:support@fileforge.app" style="color: var(--color-primary);">support@fileforge.app</a>
+            </p>
+          </div>
         </div>
         <div class="settings-footer-text">FileForge Mobile • 100% Client-Side Privacy</div>
       </div>
@@ -495,48 +524,51 @@
         </div>
 
         <div class="info-doc-body">
-          <div style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 12px;">Last Updated: December 2026</div>
+          <div style="font-size: 0.78rem; color: var(--text-muted);">Last Updated: December 2026</div>
 
-          <p><strong>By using FileForge, you agree to these Terms of Use.</strong></p>
+          <div class="info-card-callout">
+            <strong>By using FileForge Mobile, you agree to these Terms of Use.</strong>
+          </div>
 
-          <h3>1. Use of FileForge</h3>
-          <p>FileForge provides tools for processing, converting, compressing, editing, organizing, and previewing supported files. FileForge may only be used for lawful purposes.</p>
+          <div class="mobile-info-card">
+            <h3 style="margin: 0;">1. Use of FileForge</h3>
+            <p>FileForge provides offline tools for processing, converting, compressing, editing, organizing, and previewing supported files directly on your Android device. FileForge may only be used for lawful purposes.</p>
+          </div>
 
-          <h3>2. Your Files</h3>
-          <p>You are responsible for files you select, process, download, or share using FileForge. You must have the necessary rights, ownership, permission, or authorization to use any file you process.</p>
+          <div class="mobile-info-card">
+            <h3 style="margin: 0;">2. Your Files &amp; Authorization</h3>
+            <p>You are solely responsible for the files you select, process, download, or share using FileForge. You must hold the necessary rights, ownership, permission, or authorization for any file you process.</p>
+          </div>
 
-          <h3>3. Prohibited Use</h3>
-          <p>Users must not use FileForge to process files for unlawful activities, violate another person's rights, distribute content without authorization, introduce malicious software, attack or abuse the service, or perform activities prohibited by applicable law.</p>
+          <div class="mobile-info-card">
+            <h3 style="margin: 0;">3. Prohibited Use</h3>
+            <p>Users must not use FileForge to process files for unlawful activities, violate another person's rights, distribute content without authorization, introduce malicious software, or bypass security controls prohibited by law.</p>
+          </div>
 
-          <h3>4. File Processing</h3>
-          <p>Conversion and compression may change file size, image quality, metadata, formatting, fonts, transparency, PDF structure, compatibility, or other document properties. FileForge does not guarantee that output will be identical to the original file.</p>
+          <div class="mobile-info-card">
+            <h3 style="margin: 0;">4. File Processing &amp; Backups</h3>
+            <p>Conversion, resizing, cropping, and compression may alter file size, image quality, metadata, formatting, embedded fonts, transparency, or PDF structure. Always keep an original backup copy before processing important files.</p>
+          </div>
 
-          <h3>5. Important Files</h3>
-          <p>Users should maintain an original backup before processing important files.</p>
+          <div class="mobile-info-card">
+            <h3 style="margin: 0;">5. Generated Results</h3>
+            <p>Users are responsible for reviewing generated outputs before printing, sharing, or submitting them. FileForge does not guarantee suitability for every specialized legal, academic, financial, medical, or government requirement.</p>
+          </div>
 
-          <h3>6. Generated Results</h3>
-          <p>Users are responsible for checking generated files before using or distributing them. FileForge does not guarantee that generated files are suitable for every professional, legal, academic, financial, medical, government, or business purpose.</p>
+          <div class="mobile-info-card">
+            <h3 style="margin: 0;">6. Availability &amp; Open-Source Libraries</h3>
+            <p>Features may be updated, changed, or discontinued. Core functionality relies on bundled open-source libraries (<code>PDF.js</code>, <code>pdf-lib</code>, <code>JSZip</code>, <code>qr-code-styling</code>) under their respective licenses.</p>
+          </div>
 
-          <h3>7. Availability</h3>
-          <p>FileForge features may be changed, updated, temporarily unavailable, or discontinued.</p>
+          <div class="mobile-info-card">
+            <h3 style="margin: 0;">7. Intellectual Property &amp; Liability</h3>
+            <p>The FileForge name, branding, interface, and original code are protected by intellectual-property laws. To the extent permitted by law, FileForge is provided "as is" and is not responsible for loss from incorrect use, unsupported files, device/OS limits, or user actions.</p>
+          </div>
 
-          <h3>8. Third-Party Software</h3>
-          <p>Some functionality depends on third-party open-source libraries.</p>
-
-          <h3>9. External Services</h3>
-          <p>FileForge may link to external websites or services. FileForge does not control those services.</p>
-
-          <h3>10. Intellectual Property</h3>
-          <p>The FileForge name, branding, interface, original code, design, and associated materials are protected by applicable intellectual-property laws except where third-party open-source licenses apply.</p>
-
-          <h3>11. Limitation of Responsibility</h3>
-          <p>To the extent permitted by applicable law, FileForge is not responsible for loss resulting from incorrect use, unsupported files, unexpected conversion results, device or operating-system problems, third-party software, download issues, or user actions.</p>
-
-          <h3>12. Changes</h3>
-          <p>These Terms may be updated when FileForge changes.</p>
-
-          <h3>13. Contact</h3>
-          <p>Email: <a href="mailto:support@fileforge.app" style="color: var(--color-primary);">support@fileforge.app</a></p>
+          <div class="mobile-info-card">
+            <h3 style="margin: 0;">8. Changes &amp; Contact</h3>
+            <p>These Terms may be updated as FileForge evolves. Contact: <a href="mailto:support@fileforge.app" style="color: var(--color-primary);">support@fileforge.app</a></p>
+          </div>
         </div>
         <div class="settings-footer-text">FileForge Mobile • 100% Client-Side Privacy</div>
       </div>

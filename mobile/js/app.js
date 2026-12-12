@@ -232,6 +232,92 @@ const MobileApp = (() => {
         window.location.hash = '#settings';
       });
     }
+
+    initMobilePrivacyCenter();
+  }
+
+  function refreshMobilePrivacyCenter() {
+    const summaryEl = document.getElementById('mobile-storage-summary');
+    if (summaryEl) {
+      try {
+        const keys = [];
+        let bytes = 0;
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && (k.startsWith('fileforge') || k.startsWith('qr'))) {
+            keys.push(k);
+            bytes += k.length + (localStorage.getItem(k) || '').length;
+          }
+        }
+        summaryEl.textContent = keys.length === 0
+          ? '0 saved keys (0 bytes) on this device'
+          : `${keys.length} preference key(s) · ~${bytes} chars (${keys.join(', ')})`;
+      } catch (_e) {
+        summaryEl.textContent = 'Storage details unavailable';
+      }
+    }
+
+    const capMap = {
+      'mobile-cap-workers': () => typeof Worker !== 'undefined',
+      'mobile-cap-offscreen': () => typeof OffscreenCanvas !== 'undefined',
+      'mobile-cap-crypto': () => Boolean(window.crypto && window.crypto.subtle),
+      'mobile-cap-webp': () => {
+        try {
+          const c = document.createElement('canvas');
+          return c.toDataURL('image/webp').indexOf('data:image/webp') === 0;
+        } catch (_e) {
+          return false;
+        }
+      },
+      'mobile-cap-filereader': () => typeof FileReader !== 'undefined'
+    };
+
+    Object.keys(capMap).forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      let ok = false;
+      try {
+        ok = Boolean(capMap[id]());
+      } catch (_e) {
+        ok = false;
+      }
+      el.textContent = ok ? 'Supported' : 'Unavailable';
+      el.classList.toggle('is-supported', ok);
+      el.classList.toggle('is-unavailable', !ok);
+    });
+  }
+
+  function initMobilePrivacyCenter() {
+    refreshMobilePrivacyCenter();
+    const clearBtn = document.getElementById('mobile-clear-local-data-btn');
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
+        MobileUtils.triggerHaptic('medium');
+        try {
+          const toRemove = [];
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && (k.startsWith('fileforge') || k.startsWith('qr'))) {
+              toRemove.push(k);
+            }
+          }
+          toRemove.forEach((k) => localStorage.removeItem(k));
+        } catch (_e) { /* ignore storage errors */ }
+
+        document.documentElement.setAttribute('data-theme', 'light');
+        const themeToggle = document.getElementById('toggle-dark-mode');
+        if (themeToggle) themeToggle.checked = false;
+        const hapticToggle = document.getElementById('toggle-haptic');
+        if (hapticToggle) hapticToggle.checked = true;
+        const exitConfirmToggle = document.getElementById('toggle-confirm-exit');
+        if (exitConfirmToggle) exitConfirmToggle.checked = true;
+
+        refreshMobilePrivacyCenter();
+        if (window.MobileUtils && typeof MobileUtils.showToast === 'function') {
+          MobileUtils.showToast('App preferences reset to defaults.');
+        }
+      });
+    }
   }
 
   function initExitModal() {
@@ -441,6 +527,9 @@ const MobileApp = (() => {
 
     const docView = document.getElementById(viewId);
     if (docView) docView.classList.remove('hidden');
+    if (viewId === 'mobile-privacy-view') {
+      refreshMobilePrivacyCenter();
+    }
     window.scrollTo(0, 0);
   }
 
