@@ -13,6 +13,7 @@ __pycache__/
 .tempmediaStorage/
 
 
-# Ignore temporary build APK files but keep deployable release assets/FileForge-Mobile.apk
+# Ignore all compiled APK and backup APK binaries (distributed via GitHub Releases)
+*.apk
+*.apk.bak
 /android-mobile/app/build/intermediates/
-/dist/FileForge-Mobile.apk.bak
