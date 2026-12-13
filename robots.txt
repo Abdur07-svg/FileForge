@@ -3,11 +3,16 @@ User-agent: *
 Allow: /
 
 # Ensure search engine crawlers can fetch styling, scripts, and media for full rendering
+Allow: /css/
 Allow: /js/
 Allow: /style.css
 Allow: /assets/
+Allow: /mobile/assets/
 Allow: /vendor/
+
+# Keep internal Android APK packaging source out of search results
+Disallow: /android-mobile/
+Disallow: /mobile/index.html
 
 # Sitemap location
 Sitemap: https://abdur07-svg.github.io/FileForge/sitemap.xml
-
