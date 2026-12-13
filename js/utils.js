@@ -117,7 +117,7 @@ const Utils = (() => {
 
   const FileForgeDownloadManager = (() => {
     let activeBlob = null;
-    let activeFilename = 'fileforge-output';
+    let activeFilename = 'veltora-output';
     let activeMimeType = 'application/octet-stream';
     let initialized = false;
 
@@ -164,7 +164,7 @@ const Utils = (() => {
               if (navigator.canShare({ files: [file] })) {
                 await navigator.share({
                   title: activeFilename,
-                  text: `Processed with FileForge: ${activeFilename}`,
+                  text: `Processed with Veltora: ${activeFilename}`,
                   files: [file]
                 });
                 showToast('Shared successfully!', 'success');
@@ -229,7 +229,7 @@ const Utils = (() => {
 
       initModal();
       activeBlob = blob;
-      activeFilename = sanitizeFilename(filename || 'fileforge-download', 'download');
+      activeFilename = sanitizeFilename(filename || 'veltora-download', 'download');
       activeMimeType = mimeType || blob.type || 'application/octet-stream';
 
       triggerBrowserDownload(activeBlob, activeFilename);
@@ -252,7 +252,7 @@ const Utils = (() => {
     });
   }
 
-  async function downloadAsZip(files, zipFilename = 'fileforge-archive.zip', onProgress = null) {
+  async function downloadAsZip(files, zipFilename = 'veltora-archive.zip', onProgress = null) {
     if (!window.JSZip) {
       showToast('JSZip library is not loaded', 'error');
       return;

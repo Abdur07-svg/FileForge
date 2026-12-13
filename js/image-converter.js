@@ -311,7 +311,7 @@ const ImageConverter = (() => {
     }));
 
     showProgress(50, 'Packaging ZIP archive...');
-    await Utils.downloadAsZip(zipFiles, `fileforge-converted-images.zip`, (pct, txt) => {
+    await Utils.downloadAsZip(zipFiles, `veltora-converted-images.zip`, (pct, txt) => {
       showProgress(pct, txt);
     });
     hideProgress();

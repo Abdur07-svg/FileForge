@@ -209,7 +209,7 @@ const ImageMetadataRemover = (() => {
       };
     });
 
-    await Utils.downloadAsZip(packageFiles, 'fileforge-clean-images.zip', showProgress);
+    await Utils.downloadAsZip(packageFiles, 'veltora-clean-images.zip', showProgress);
   }
 
   function resetTool() {

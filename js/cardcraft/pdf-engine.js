@@ -1,5 +1,5 @@
 /**
- * CARDCRAFT PDF Engine for FileForge PVC Card Maker
+ * CARDCRAFT PDF Engine for Veltora PVC Card Maker
  * High-resolution in-browser rendering of PDF documents using PDF.js
  * 100% Client-side processing. Zero server uploads.
  */

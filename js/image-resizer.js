@@ -858,7 +858,7 @@ const ImageResizer = (() => {
     }));
 
     showProgress(50, 'Creating ZIP archive...');
-    await Utils.downloadAsZip(zipFiles, 'fileforge-resized-images.zip', (pct, txt) => {
+    await Utils.downloadAsZip(zipFiles, 'veltora-resized-images.zip', (pct, txt) => {
       showProgress(pct, txt);
     });
     hideProgress();

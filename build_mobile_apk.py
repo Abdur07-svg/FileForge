@@ -313,7 +313,7 @@ def setup_android_source_files():
     with open(os.path.join(RES_DIR, 'values', 'strings.xml'), 'w', encoding='utf-8') as f:
         f.write('''<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">FileForge</string>
+    <string name="app_name">Veltora</string>
 </resources>''')
 
     # 3. colors.xml
@@ -511,7 +511,7 @@ public class MainActivity extends Activity {
 
                 final String safeFilename = (filename != null && !filename.trim().isEmpty()) 
                     ? filename.replaceAll("[^a-zA-Z0-9._-]", "_") 
-                    : "fileforge-file";
+                    : "veltora-file";
                 final String safeMime = normalizeMimeType(mimeType, safeFilename);
 
                 pendingSaveBytes = fileBytes;
@@ -1071,7 +1071,7 @@ public class MainActivity extends Activity {
                     if (backPressedTime + 2000 > System.currentTimeMillis()) {
                         finish();
                     } else {
-                        Toast.makeText(MainActivity.this, "Press back again to exit FileForge", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(MainActivity.this, "Press back again to exit Veltora", Toast.LENGTH_SHORT).show();
                         backPressedTime = System.currentTimeMillis();
                     }
                 }
@@ -1100,13 +1100,13 @@ def sync_mobile_assets():
 
 def build_mobile_apk():
     print("==================================================")
-    print(f"   FILEFORGE MOBILE RELEASE APK BUILD (v{VERSION_NAME} - code {VERSION_CODE})")
+    print(f"   VELTORA MOBILE RELEASE APK BUILD (v{VERSION_NAME} - code {VERSION_CODE})")
     print("==================================================")
 
     # Validate release keystore and password
     if not os.path.exists(RELEASE_KEYSTORE):
         print(f"\n[ERROR] Production release keystore not found at: {RELEASE_KEYSTORE}")
-        print("[ERROR] A valid production keystore is required to build FileForge release APK.")
+        print("[ERROR] A valid production keystore is required to build Veltora release APK.")
         print("[ERROR] Please provide the keystore file or configure FILEFORGE_KEYSTORE_PATH / FILEFORGE_KEYSTORE_BASE64.")
         print("[ERROR] Automatically generating a new key is disabled to preserve update compatibility.")
         sys.exit(1)
@@ -1220,7 +1220,7 @@ def build_mobile_apk():
     # 10. Sign APK with apksigner (v1, v2, v3 schemes) using existing production keystore
     print("\nStep 7: Signing Release APK with apksigner...")
     os.makedirs(OUTPUT_DIR, exist_ok=True)
-    final_apk = os.path.join(OUTPUT_DIR, 'FileForge-Mobile.apk')
+    final_apk = os.path.join(OUTPUT_DIR, 'Veltora-Mobile.apk')
 
     apksigner_cmd = [
         APKSIGNER, 'sign',
@@ -1248,15 +1248,15 @@ def build_mobile_apk():
 
     size_mb = os.path.getsize(final_apk) / (1024 * 1024)
 
-    root_apk = os.path.join(BASE_DIR, 'FileForge-Mobile.apk')
+    root_apk = os.path.join(BASE_DIR, 'Veltora-Mobile.apk')
     shutil.copy2(final_apk, root_apk)
 
-    assets_apk = os.path.join(BASE_DIR, 'assets', 'FileForge-Mobile.apk')
+    assets_apk = os.path.join(BASE_DIR, 'assets', 'Veltora-Mobile.apk')
     if os.path.exists(os.path.join(BASE_DIR, 'assets')):
         shutil.copy2(final_apk, assets_apk)
 
     print("\n==================================================")
-    print("   FILEFORGE MOBILE RELEASE APK READY!")
+    print("   VELTORA MOBILE RELEASE APK READY!")
     print("==================================================")
     print(f"Final APK Output:    {final_apk}")
     print(f"Root APK Mirror:     {root_apk}")

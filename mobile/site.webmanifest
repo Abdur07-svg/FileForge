@@ -1,6 +1,6 @@
 {
-  "name": "FileForge Mobile",
-  "short_name": "FileForge",
+  "name": "Veltora Mobile",
+  "short_name": "Veltora",
   "description": "Lightweight, fast, 100% private mobile file tools.",
   "start_url": "./",
   "display": "standalone",

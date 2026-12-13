@@ -2976,7 +2976,7 @@ const MobileApp = (() => {
             globalOrientation: orientationSelect ? orientationSelect.value : 'auto',
             margin: marginSelect ? marginSelect.value : 'none',
             printLayout: layoutSelect ? layoutSelect.value : 'fit',
-            filename: 'FileForge_Images.pdf'
+            filename: 'Veltora_Images.pdf'
           };
 
           generatedPdf = await MobileImageToPdf.generatePdf(imageItems, options, signatureData, (curr, total) => {

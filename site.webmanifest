@@ -1,6 +1,6 @@
 {
-  "name": "FileForge - Fast & Private File Tools",
-  "short_name": "FileForge",
+  "name": "Veltora - Fast & Private File Tools",
+  "short_name": "Veltora",
   "description": "Free, secure, and private browser-based file tools. Compress PDFs, optimize images, convert formats, merge, split, and resize files directly on your device.",
   "start_url": "./",
   "display": "standalone",

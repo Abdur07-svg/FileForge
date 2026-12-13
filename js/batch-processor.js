@@ -313,7 +313,7 @@ const BatchProcessor = (() => {
         showProgress(Math.round(30 + meta.percent * 0.65), `Packaging ZIP: ${Math.round(meta.percent)}%`);
       });
 
-      Utils.downloadBlob(zipBlob, 'fileforge-batch-bundle.zip');
+      Utils.downloadBlob(zipBlob, 'veltora-batch-bundle.zip');
       showProgress(100, 'Downloaded ZIP package!');
       setTimeout(hideProgress, 800);
       Utils.showToast(`Downloaded ${successfulItems.length} file(s) in ZIP (${Utils.formatBytes(zipBlob.size)})!`, 'success');

@@ -251,7 +251,7 @@ const PDFMerger = (() => {
 
   function downloadMerged() {
     if (!mergedPdfBlob) return;
-    const filename = `fileforge-merged-${Date.now().toString().slice(-4)}.pdf`;
+    const filename = `veltora-merged-${Date.now().toString().slice(-4)}.pdf`;
     Utils.downloadBlob(mergedPdfBlob, filename);
   }
 

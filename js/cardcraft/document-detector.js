@@ -1,5 +1,5 @@
 /**
- * CARDCRAFT Document Detector for FileForge PVC Card Maker
+ * CARDCRAFT Document Detector for Veltora PVC Card Maker
  * Intelligent in-browser detection of PAN, Aadhaar, and Voter ID cards.
  * Combines OpenCV edge-detection with fallback heuristic scanning.
  * 100% Client-side processing. Zero cloud calls.

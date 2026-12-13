@@ -1782,10 +1782,10 @@ const App = (() => {
     });
   }
 
-  // Centralized FileForge Mobile Android APK Release Asset Configuration
+  // Centralized Veltora Mobile Android APK Release Asset Configuration
   const GITHUB_REPO_OWNER = 'Abdur07-svg';
   const GITHUB_REPO_NAME = 'FileForge';
-  const GITHUB_APK_FILENAME = 'FileForge-Mobile.apk';
+  const GITHUB_APK_FILENAME = 'Veltora-Mobile.apk';
   // Serve directly from latest GitHub Release so no APK binaries need to be committed in the repo
   const LATEST_RELEASE_APK_URL = `https://github.com/${GITHUB_REPO_OWNER}/${GITHUB_REPO_NAME}/releases/latest/download/${GITHUB_APK_FILENAME}`;
   const GITHUB_RELEASES_PAGE_URL = `https://github.com/${GITHUB_REPO_OWNER}/${GITHUB_REPO_NAME}/releases`;
@@ -1818,7 +1818,7 @@ const App = (() => {
 
   /**
    * Smart Get APK Handler
-   * - Mobile Android: Directly triggers latest GitHub Release FileForge-Mobile.apk download without popups
+   * - Mobile Android: Directly triggers latest GitHub Release Veltora-Mobile.apk download without popups
    * - Mobile iOS: Informs user that APK is for Android only (no broken download)
    * - Desktop: Displays clean, responsive popup informing user APK is designed for Android phones
    */
@@ -1842,7 +1842,7 @@ const App = (() => {
       }
 
       if (window.Utils && typeof window.Utils.showToast === 'function') {
-        window.Utils.showToast('Starting FileForge-Mobile.apk download...', 'info', 3500);
+        window.Utils.showToast('Starting Veltora-Mobile.apk download...', 'info', 3500);
       }
 
       // Directly trigger download for the latest published GitHub Release APK
@@ -1868,7 +1868,7 @@ const App = (() => {
         const span = title.querySelector('span');
         if (span) span.textContent = 'Android Application';
       }
-      if (msg1) msg1.textContent = 'The FileForge APK is designed for Android devices only.';
+      if (msg1) msg1.textContent = 'The Veltora APK is designed for Android devices only.';
       if (msg2) msg2.textContent = 'iOS does not support installing APK packages. You can continue using all 52 tools directly in Safari on this iPhone or iPad.';
       if (tag) tag.textContent = 'Android devices only • 100% Client-Side Privacy';
 
@@ -1884,7 +1884,7 @@ const App = (() => {
 
       if (title) {
         const span = title.querySelector('span');
-        if (span) span.textContent = 'FileForge Android App';
+        if (span) span.textContent = 'Veltora Android App';
       }
       if (msg1) msg1.textContent = 'This APK is designed for Android mobile devices only.';
       if (msg2) msg2.textContent = 'Please open this website on your Android phone to download and install the app.';

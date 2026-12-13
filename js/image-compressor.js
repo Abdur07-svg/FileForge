@@ -592,7 +592,7 @@ const ImageCompressor = (() => {
     });
 
     if (filesToZip.length === 0) return;
-    Utils.downloadAsZip(filesToZip, 'fileforge-compressed-images.zip');
+    Utils.downloadAsZip(filesToZip, 'veltora-compressed-images.zip');
   }
 
   function resetTool() {

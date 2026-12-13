@@ -1,5 +1,5 @@
 /* ==========================================================================
-   FileForge Standalone Info Pages Behavior (About, Privacy Center, Terms)
+   Veltora Standalone Info Pages Behavior (About, Privacy Center, Terms)
    Theme sync, mobile drawer toggle, live browser capability audit & storage reset
    ========================================================================== */
 (function () {
@@ -185,7 +185,7 @@
           toRemove.forEach((k) => localStorage.removeItem(k));
           applyTheme('light');
           refreshStorageSummary();
-          showToast('Local FileForge preferences cleared from this browser.');
+          showToast('Local Veltora preferences cleared from this browser.');
         } catch (_e) {
           showToast('Unable to access browser storage.');
         }

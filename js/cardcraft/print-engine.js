@@ -1,5 +1,5 @@
 /**
- * CARDCRAFT Print Engine for FileForge PVC Card Maker
+ * CARDCRAFT Print Engine for Veltora PVC Card Maker
  * Generates true-to-scale CR80 print layouts (85.60 × 53.98 mm),
  * single and two-page PDFs, A4 side-by-side print sheets, 300 DPI PNGs,
  * and direct browser PVC card printing.
@@ -327,7 +327,7 @@ window.CardCraftPrint = (function () {
       const backData = backHighRes.toDataURL('image/png');
       doc.addImage(backData, 'PNG', backX, cardY, cardW, cardH, undefined, 'FAST');
 
-      const fileName = filenamePrefix ? `${filenamePrefix}_A4_Front_Back.pdf` : 'FileForge_A4_PVC_Front_Back.pdf';
+      const fileName = filenamePrefix ? `${filenamePrefix}_A4_Front_Back.pdf` : 'Veltora_A4_PVC_Front_Back.pdf';
       deliverPdfDownload(doc, fileName);
       return fileName;
     }

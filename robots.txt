@@ -1,4 +1,4 @@
-# robots.txt for FileForge (https://abdur07-svg.github.io/FileForge/)
+# robots.txt for Veltora (https://abdur07-svg.github.io/FileForge/)
 User-agent: *
 Allow: /
 

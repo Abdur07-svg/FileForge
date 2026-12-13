@@ -3242,7 +3242,7 @@ const ImageToPDF = (() => {
       Utils.showToast('No PDF generated yet.', 'warning');
       return;
     }
-    const filename = `FileForge-Image-to-PDF-${Date.now().toString().slice(-4)}.pdf`;
+    const filename = `Veltora-Image-to-PDF-${Date.now().toString().slice(-4)}.pdf`;
     Utils.downloadBlob(generatedPdfBlob, filename);
   }
 
