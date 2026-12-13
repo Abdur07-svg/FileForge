@@ -1784,7 +1784,7 @@ const App = (() => {
 
   // Centralized Veltora Mobile Android APK Release Asset Configuration
   const GITHUB_REPO_OWNER = 'Abdur07-svg';
-  const GITHUB_REPO_NAME = 'FileForge';
+  const GITHUB_REPO_NAME = 'Veltora';
   const GITHUB_APK_FILENAME = 'Veltora-Mobile.apk';
   // Serve directly from latest GitHub Release so no APK binaries need to be committed in the repo
   const LATEST_RELEASE_APK_URL = `https://github.com/${GITHUB_REPO_OWNER}/${GITHUB_REPO_NAME}/releases/latest/download/${GITHUB_APK_FILENAME}`;

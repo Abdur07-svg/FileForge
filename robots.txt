@@ -1,4 +1,4 @@
-# robots.txt for Veltora (https://abdur07-svg.github.io/FileForge/)
+# robots.txt for Veltora (https://abdur07-svg.github.io/Veltora/)
 User-agent: *
 Allow: /
 
@@ -15,4 +15,4 @@ Disallow: /android-mobile/
 Disallow: /mobile/index.html
 
 # Sitemap location
-Sitemap: https://abdur07-svg.github.io/FileForge/sitemap.xml
+Sitemap: https://abdur07-svg.github.io/Veltora/sitemap.xml

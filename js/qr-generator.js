@@ -25,7 +25,7 @@ const QRCodeGenerator = (() => {
   const DEFAULT_OPTIONS = {
     qrType: 'url',
     typeData: {
-      url: { url: 'https://abdur07-svg.github.io/FileForge/' },
+      url: { url: 'https://abdur07-svg.github.io/Veltora/' },
       upi: { pa: '', pn: '', am: '', tn: '' },
       wifi: { ssid: '', auth: 'WPA', pass: '', hidden: false },
       text: { text: 'Welcome to Veltora!' },
@@ -106,7 +106,7 @@ const QRCodeGenerator = (() => {
     if (type === 'url') {
       const urlInput = document.getElementById('qr-url-input');
       let raw = urlInput ? urlInput.value.trim() : (td.url ? td.url.url : '');
-      if (!raw) return 'https://abdur07-svg.github.io/FileForge/';
+      if (!raw) return 'https://abdur07-svg.github.io/Veltora/';
       if (!/^https?:\/\//i.test(raw) && !/^mailto:/i.test(raw) && !/^tel:/i.test(raw)) {
         return 'https://' + raw;
       }
@@ -187,7 +187,7 @@ const QRCodeGenerator = (() => {
       return `tel:${num.replace(/[^0-9+]/g, '')}`;
     }
 
-    return 'https://abdur07-svg.github.io/FileForge/';
+    return 'https://abdur07-svg.github.io/Veltora/';
   }
 
   /**
