@@ -2093,20 +2093,59 @@ html.theme-transitioning .panel-card {
 .dropzone-icon-wrap {
   width: 48px;
   height: 48px;
-  border-radius: var(--radius-sm);
-  background: var(--bg-surface);
-  border: 1px solid var(--border-color);
-  box-shadow: var(--shadow-xs);
+  border-radius: 8px;
+  background: var(--jk-cat, var(--jk-coral));
+  border: 2px solid var(--jk-edge);
   margin: 0 auto 12px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--color-primary);
+  color: var(--jk-ink);
+  transition: transform 150ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.tool-dropzone:hover .dropzone-icon-wrap,
+.tool-dropzone.drag-active .dropzone-icon-wrap {
+  transform: rotate(-6deg);
 }
 
 .dropzone-icon-wrap svg {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
+  display: block;
+  stroke-width: 2.25;
+}
+
+/* Match each workspace dropzone badge color to its tool card category */
+[id^="tool-pdf-"] .dropzone-icon-wrap {
+  --jk-cat: var(--jk-coral);
+}
+
+[id^="tool-image-"] .dropzone-icon-wrap {
+  --jk-cat: var(--jk-blue);
+}
+
+#tool-image-to-pdf .dropzone-icon-wrap,
+#i2p-sig-dropzone .dropzone-icon-wrap {
+  --jk-cat: var(--jk-pink);
+}
+
+#tool-zip-creator .dropzone-icon-wrap,
+#tool-zip-extractor .dropzone-icon-wrap,
+#tool-file-renamer .dropzone-icon-wrap,
+#tool-batch-processor .dropzone-icon-wrap {
+  --jk-cat: var(--jk-mint);
+}
+
+#tool-pdf-protect .dropzone-icon-wrap,
+#tool-image-metadata-remover .dropzone-icon-wrap,
+#tool-file-analyzer .dropzone-icon-wrap {
+  --jk-cat: var(--jk-cyan);
+}
+
+#tool-file-previewer .dropzone-icon-wrap,
+#tool-image-to-base64 .dropzone-icon-wrap {
+  --jk-cat: var(--jk-yellow);
 }
 
 .dropzone-title {

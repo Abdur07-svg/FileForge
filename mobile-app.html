@@ -166,10 +166,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </a>
 
         <nav aria-label="Landing navigation" class="hidden md:flex items-center gap-gutter-lg">
-          <a href="#overview" class="font-label text-label-lg text-light-primary border-b-2 border-light-primary pb-gutter-xs" data-design-text-token="label-lg">Overview</a>
-          <a href="#categories" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface" data-design-text-token="label-lg">52 Tools</a>
-          <a href="#qr-studio" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface" data-design-text-token="label-lg">QR Studio</a>
-          <a href="index.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface" data-design-text-token="label-lg">Web Hub</a>
+          <a href="#overview" data-landing-nav="overview" aria-current="location" class="font-label text-label-lg text-light-primary border-b-2 border-light-primary pb-gutter-xs transition-colors duration-state-change" data-design-text-token="label-lg">Overview</a>
+          <a href="#categories" data-landing-nav="categories" class="font-label text-label-lg text-light-on-surface-variant border-b-2 border-transparent pb-gutter-xs hover:text-light-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">52 Tools</a>
+          <a href="#qr-studio" data-landing-nav="qr-studio" class="font-label text-label-lg text-light-on-surface-variant border-b-2 border-transparent pb-gutter-xs hover:text-light-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">QR Studio</a>
+          <a href="index.html" class="font-label text-label-lg text-light-on-surface-variant border-b-2 border-transparent pb-gutter-xs hover:text-light-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Web Hub</a>
         </nav>
 
         <div class="flex items-center gap-gutter-sm">
@@ -184,7 +184,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <main id="top" class="flex-1 max-w-6xl w-full mx-auto px-page-margin py-section flex flex-col gap-section">
 
       <!-- Hero Section: Editorial Pitch + Layered App Mockup Pair -->
-      <section id="overview" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+      <section id="overview" class="scroll-mt-24 grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
         <div class="lg:col-span-6 flex flex-col gap-gutter-lg">
           <!-- Privacy Trust Chip -->
           <div data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm bg-light-secondary-container text-light-on-secondary-container border border-light-secondary self-start">
@@ -255,7 +255,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </section>
 
       <!-- 8 Tool Categories Grid (from Mobile App) -->
-      <section id="categories" class="flex flex-col gap-gutter-lg">
+      <section id="categories" class="scroll-mt-24 flex flex-col gap-gutter-lg">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md border-b border-light-outline-variant pb-gutter-sm">
           <div class="flex flex-col gap-gutter-xs">
             <h2 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Organized into 8 Craft Folders</h2>
@@ -334,7 +334,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </section>
 
       <!-- Feature Deep-Dive: PDF to PNG & QR Code Studio -->
-      <section id="qr-studio" class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-xl items-stretch">
+      <section id="qr-studio" class="scroll-mt-24 grid grid-cols-1 lg:grid-cols-2 gap-gutter-xl items-stretch">
         <!-- Feature 1: PDF to PNG -->
         <article class="h-full p-gutter-lg rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-[3px_4px_0_0_rgba(28,28,23,0.10)] grid grid-cols-1 sm:grid-cols-12 gap-gutter-lg items-center">
           <div class="sm:col-span-5">
@@ -853,6 +853,111 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
   <script>
     (function () {
+      // 0. Desktop landing navbar active state (click + scroll spy + hash sync)
+      const navLinks = Array.from(document.querySelectorAll('[data-landing-nav]'));
+      if (navLinks.length > 0) {
+        const navActiveClasses = ['text-light-primary', 'border-light-primary'];
+        const navInactiveClasses = ['text-light-on-surface-variant', 'border-transparent', 'hover:text-light-on-surface'];
+        const sectionOrder = navLinks.map(function (link) {
+          return {
+            id: link.getAttribute('data-landing-nav'),
+            link: link,
+            section: document.getElementById(link.getAttribute('data-landing-nav')),
+          };
+        }).filter(function (entry) { return Boolean(entry.id && entry.section); });
+
+        let currentActiveNavId = 'overview';
+        let scrollLockUntil = 0;
+        let rafPending = false;
+
+        function setActiveNav(targetId) {
+          if (!targetId) return;
+          currentActiveNavId = targetId;
+          navLinks.forEach(function (link) {
+            const isMatch = link.getAttribute('data-landing-nav') === targetId;
+            if (isMatch) {
+              link.classList.remove(...navInactiveClasses);
+              link.classList.add(...navActiveClasses);
+              link.setAttribute('aria-current', 'location');
+            } else {
+              link.classList.remove(...navActiveClasses);
+              link.classList.add(...navInactiveClasses);
+              link.removeAttribute('aria-current');
+            }
+          });
+        }
+
+        function syncNavFromScroll() {
+          rafPending = false;
+          if (Date.now() < scrollLockUntil) return;
+          if (sectionOrder.length === 0) return;
+
+          const headerOffset = typeof window !== 'undefined'
+            ? Math.min(220, Math.round((window.innerHeight || 800) * 0.28))
+            : 180;
+          let matchedId = sectionOrder[0].id;
+
+          for (let i = 0; i < sectionOrder.length; i++) {
+            const rect = sectionOrder[i].section.getBoundingClientRect();
+            if (rect.top <= headerOffset) {
+              matchedId = sectionOrder[i].id;
+            }
+          }
+
+          if (matchedId !== currentActiveNavId) {
+            setActiveNav(matchedId);
+          }
+        }
+
+        navLinks.forEach(function (link) {
+          link.addEventListener('click', function () {
+            const targetId = link.getAttribute('data-landing-nav');
+            if (!targetId) return;
+            scrollLockUntil = Date.now() + 750;
+            setActiveNav(targetId);
+          });
+        });
+
+        const brandTopLinks = document.querySelectorAll('a[href="#top"]');
+        brandTopLinks.forEach(function (brandLink) {
+          brandLink.addEventListener('click', function () {
+            scrollLockUntil = Date.now() + 750;
+            setActiveNav('overview');
+          });
+        });
+
+        if (typeof window !== 'undefined') {
+          window.addEventListener('scroll', function () {
+            if (rafPending) return;
+            rafPending = true;
+            if (typeof window.requestAnimationFrame === 'function') {
+              window.requestAnimationFrame(syncNavFromScroll);
+            } else {
+              syncNavFromScroll();
+            }
+          }, { passive: true });
+
+          window.addEventListener('hashchange', function () {
+            const hashId = (window.location && window.location.hash || '').replace(/^#/, '');
+            if (hashId === 'top') {
+              setActiveNav('overview');
+              return;
+            }
+            if (sectionOrder.some(function (entry) { return entry.id === hashId; })) {
+              scrollLockUntil = Date.now() + 750;
+              setActiveNav(hashId);
+            }
+          });
+
+          const initialHash = (window.location && window.location.hash || '').replace(/^#/, '');
+          if (sectionOrder.some(function (entry) { return entry.id === initialHash; })) {
+            setActiveNav(initialHash);
+          } else {
+            syncNavFromScroll();
+          }
+        }
+      }
+
       // 1. Mobile interactive feature tabs (Lossless Conversion vs Design Studio)
       const tabLossless = document.getElementById('tab-lossless');
       const tabStudio = document.getElementById('tab-design-studio');
