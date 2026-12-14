@@ -2394,52 +2394,82 @@ const ImageToPDF = (() => {
     canvas.width = signatureRawImage.naturalWidth;
     canvas.height = signatureRawImage.naturalHeight;
     const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(signatureRawImage, 0, 0);
 
     const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
     const d = imgData.data;
-
-    const threshold = 120 + (signatureSettings.sensitivity / 100) * 125;
+    const totalPixels = Math.floor(d.length / 4);
     const inkMode = signatureSettings.inkColor;
+
+    // Detect if the uploaded image already has a transparent background (e.g., PNG cutout)
+    const sampleStep = Math.max(1, Math.floor(totalPixels / 4000));
+    let transparentSamples = 0;
+    let totalSamples = 0;
+    const lumSamples = [];
+    for (let p = 0; p < totalPixels; p += sampleStep) {
+      const idx = p * 4;
+      const a = d[idx + 3];
+      totalSamples++;
+      if (a <= 25) {
+        transparentSamples++;
+      } else {
+        lumSamples.push(0.299 * d[idx] + 0.587 * d[idx + 1] + 0.114 * d[idx + 2]);
+      }
+    }
+    const hasExistingAlpha = totalSamples > 0 && (transparentSamples / totalSamples) > 0.05;
+
+    let cutoff = 185;
+    let feather = 32;
+    if (!hasExistingAlpha && lumSamples.length > 0) {
+      lumSamples.sort((a, b) => a - b);
+      const paperLum = Math.max(120, Math.min(255, lumSamples[Math.floor(lumSamples.length * 0.80)] || 245));
+      const sens = Math.min(95, Math.max(10, Number(signatureSettings.sensitivity) || 45)) / 100;
+      // Higher sensitivity removes darker paper grain & faint shadows
+      cutoff = paperLum * (0.98 - sens * 0.44);
+      feather = Math.max(15, cutoff * 0.22);
+    }
 
     let minX = canvas.width, minY = canvas.height, maxX = 0, maxY = 0;
     let hasInk = false;
 
     for (let i = 0; i < d.length; i += 4) {
-      const r = d[i];
-      const g = d[i + 1];
-      const b = d[i + 2];
-
-      const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-
-      if (lum >= threshold) {
-
+      const origAlpha = d[i + 3];
+      if (origAlpha <= 10) {
         d[i + 3] = 0;
-      } else {
+        continue;
+      }
 
-        const alphaFactor = Math.min(1, Math.max(0, (threshold - lum) / (threshold * 0.45)));
-        const alpha = Math.round(alphaFactor * 255);
+      let alpha = origAlpha;
+      if (!hasExistingAlpha) {
+        const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+        if (lum >= cutoff) {
+          alpha = 0;
+        } else {
+          const alphaFactor = Math.min(1, Math.max(0, (cutoff - lum) / feather));
+          alpha = Math.round(alphaFactor * 255 * (origAlpha / 255));
+        }
         d[i + 3] = alpha;
+      }
 
-        if (alpha > 20) {
-          const pixelIdx = i / 4;
-          const px = pixelIdx % canvas.width;
-          const py = Math.floor(pixelIdx / canvas.width);
-          if (px < minX) minX = px;
-          if (px > maxX) maxX = px;
-          if (py < minY) minY = py;
-          if (py > maxY) maxY = py;
-          hasInk = true;
+      if (alpha > 20) {
+        const pixelIdx = i / 4;
+        const px = pixelIdx % canvas.width;
+        const py = Math.floor(pixelIdx / canvas.width);
+        if (px < minX) minX = px;
+        if (px > maxX) maxX = px;
+        if (py < minY) minY = py;
+        if (py > maxY) maxY = py;
+        hasInk = true;
 
-          if (inkMode === 'black') {
-            d[i] = 20;
-            d[i + 1] = 20;
-            d[i + 2] = 20;
-          } else if (inkMode === 'blue') {
-            d[i] = 20;
-            d[i + 1] = 60;
-            d[i + 2] = 165;
-          }
+        if (inkMode === 'black') {
+          d[i] = 20;
+          d[i + 1] = 20;
+          d[i + 2] = 20;
+        } else if (inkMode === 'blue') {
+          d[i] = 20;
+          d[i + 1] = 60;
+          d[i + 2] = 165;
         }
       }
     }
@@ -2447,17 +2477,18 @@ const ImageToPDF = (() => {
     ctx.putImageData(imgData, 0, 0);
 
     let finalCanvas = canvas;
-    if (signatureSettings.autoCrop && hasInk && minX < maxX && minY < maxY) {
+    if (signatureSettings.autoCrop && hasInk && minX <= maxX && minY <= maxY) {
       const pad = 8;
       const cropX = Math.max(0, minX - pad);
       const cropY = Math.max(0, minY - pad);
-      const cropW = Math.min(canvas.width - cropX, (maxX - minX) + pad * 2);
-      const cropH = Math.min(canvas.height - cropY, (maxY - minY) + pad * 2);
+      const cropW = Math.max(1, Math.min(canvas.width - cropX, (maxX - minX) + pad * 2 + 1));
+      const cropH = Math.max(1, Math.min(canvas.height - cropY, (maxY - minY) + pad * 2 + 1));
 
       const cropped = document.createElement('canvas');
       cropped.width = cropW;
       cropped.height = cropH;
       const cCtx = cropped.getContext('2d');
+      cCtx.clearRect(0, 0, cropW, cropH);
       cCtx.drawImage(canvas, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
       finalCanvas = cropped;
     }
@@ -2467,8 +2498,8 @@ const ImageToPDF = (() => {
     const maxPrevH = 140;
     const scale = Math.min(maxPrevW / finalCanvas.width, maxPrevH / finalCanvas.height, 1);
 
-    prevCanvas.width = Math.round(finalCanvas.width * scale);
-    prevCanvas.height = Math.round(finalCanvas.height * scale);
+    prevCanvas.width = Math.max(1, Math.round(finalCanvas.width * scale));
+    prevCanvas.height = Math.max(1, Math.round(finalCanvas.height * scale));
     const pCtx = prevCanvas.getContext('2d');
     pCtx.clearRect(0, 0, prevCanvas.width, prevCanvas.height);
     pCtx.drawImage(finalCanvas, 0, 0, prevCanvas.width, prevCanvas.height);
@@ -3097,19 +3128,27 @@ const ImageToPDF = (() => {
         if (embeddedSigsCache.has(dataUrl)) {
           return embeddedSigsCache.get(dataUrl);
         }
-        const sigImgObj = await Utils.loadImage(dataUrl);
-        const sigCanvas = document.createElement('canvas');
-        sigCanvas.width = sigImgObj.naturalWidth;
-        sigCanvas.height = sigImgObj.naturalHeight;
-        const sCtx = sigCanvas.getContext('2d');
-        sCtx.drawImage(sigImgObj, 0, 0);
-
-        const sigPngBlob = await Utils.canvasToBlob(sigCanvas, 'image/png');
-        const sigBytes = await sigPngBlob.arrayBuffer();
+        let sigBytes;
+        if (dataUrl.startsWith('data:image/png;base64,')) {
+          const b64 = dataUrl.slice('data:image/png;base64,'.length);
+          const bin = atob(b64);
+          const arr = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+          sigBytes = arr.buffer;
+        } else {
+          const sigImgObj = await Utils.loadImage(dataUrl);
+          const sigCanvas = document.createElement('canvas');
+          sigCanvas.width = sigImgObj.naturalWidth;
+          sigCanvas.height = sigImgObj.naturalHeight;
+          const sCtx = sigCanvas.getContext('2d');
+          sCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+          sCtx.drawImage(sigImgObj, 0, 0);
+          const sigPngBlob = await Utils.canvasToBlob(sigCanvas, 'image/png');
+          sigBytes = await sigPngBlob.arrayBuffer();
+          sigCanvas.width = 1;
+          sigCanvas.height = 1;
+        }
         const emb = await pdfDoc.embedPng(sigBytes);
-        sigCanvas.width = 1;
-        sigCanvas.height = 1;
-
         embeddedSigsCache.set(dataUrl, emb);
         return emb;
       }

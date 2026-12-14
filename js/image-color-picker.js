@@ -51,6 +51,9 @@ const ImageColorPicker = (() => {
       dom.canvas.addEventListener('mousemove', handleMouseMove);
       dom.canvas.addEventListener('mouseleave', handleMouseLeave);
       dom.canvas.addEventListener('click', handleCanvasClick);
+      dom.canvas.addEventListener('touchstart', handleTouchMove, { passive: false });
+      dom.canvas.addEventListener('touchmove', handleTouchMove, { passive: false });
+      dom.canvas.addEventListener('touchend', handleMouseLeave);
     }
 
     if (dom.copyHexBtn) dom.copyHexBtn.addEventListener('click', () => copyText(dom.hexOutput.textContent, 'HEX Color Copied!'));
@@ -122,14 +125,44 @@ const ImageColorPicker = (() => {
     samplePixel(Math.floor(width / 2), Math.floor(height / 2), false);
   }
 
-  function handleMouseMove(e) {
-    if (!dom.canvas) return;
-    const rect = dom.canvas.getBoundingClientRect();
-    const x = Math.floor(e.clientX - rect.left);
-    const y = Math.floor(e.clientY - rect.top);
+  function getCanvasPosition(clientX, clientY) {
+    if (!dom.canvas || !dom.canvasWrap) return null;
+    const canvasRect = dom.canvas.getBoundingClientRect();
+    const wrapRect = dom.canvasWrap.getBoundingClientRect();
+    if (!canvasRect.width || !canvasRect.height) return null;
 
-    samplePixel(x, y, false);
-    renderLoupe(x, y, e.clientX, e.clientY);
+    const clampedClientX = Math.max(canvasRect.left, Math.min(canvasRect.right - 0.01, clientX));
+    const clampedClientY = Math.max(canvasRect.top, Math.min(canvasRect.bottom - 0.01, clientY));
+
+    const scaleX = dom.canvas.width / canvasRect.width;
+    const scaleY = dom.canvas.height / canvasRect.height;
+
+    const canvasX = Math.max(0, Math.min(dom.canvas.width - 1, Math.floor((clampedClientX - canvasRect.left) * scaleX)));
+    const canvasY = Math.max(0, Math.min(dom.canvas.height - 1, Math.floor((clampedClientY - canvasRect.top) * scaleY)));
+
+    return {
+      canvasX,
+      canvasY,
+      relX: clampedClientX - wrapRect.left,
+      relY: clampedClientY - wrapRect.top
+    };
+  }
+
+  function handleMouseMove(e) {
+    const pos = getCanvasPosition(e.clientX, e.clientY);
+    if (!pos) return;
+    const pickedColor = samplePixel(pos.canvasX, pos.canvasY, false);
+    renderLoupe(pos.relX, pos.relY, pickedColor);
+  }
+
+  function handleTouchMove(e) {
+    if (!e.touches || e.touches.length === 0) return;
+    e.preventDefault();
+    const touch = e.touches[0];
+    const pos = getCanvasPosition(touch.clientX, touch.clientY);
+    if (!pos) return;
+    const pickedColor = samplePixel(pos.canvasX, pos.canvasY, false);
+    renderLoupe(pos.relX, pos.relY, pickedColor);
   }
 
   function handleMouseLeave() {
@@ -137,13 +170,12 @@ const ImageColorPicker = (() => {
   }
 
   function handleCanvasClick(e) {
-    if (!dom.canvas) return;
-    const rect = dom.canvas.getBoundingClientRect();
-    const x = Math.floor(e.clientX - rect.left);
-    const y = Math.floor(e.clientY - rect.top);
+    const pos = getCanvasPosition(e.clientX, e.clientY);
+    if (!pos) return;
 
-    const color = samplePixel(x, y, true);
+    const color = samplePixel(pos.canvasX, pos.canvasY, true);
     if (color) {
+      renderLoupe(pos.relX, pos.relY, color);
       addColorToPalette(color);
       copyText(color.hex, `Picked ${color.hex} & copied to clipboard!`);
     }
@@ -174,33 +206,15 @@ const ImageColorPicker = (() => {
     return { hex, rgb, hsl, rgba, r, g, b };
   }
 
-  function renderLoupe(canvasX, canvasY, clientX, clientY) {
-    if (!dom.loupe || !dom.loupeCanvas || !dom.canvas) return;
+  function renderLoupe(relX, relY, pickedColor) {
+    if (!dom.loupe) return;
 
     dom.loupe.classList.remove('hidden');
-    dom.loupe.style.left = `${clientX + 16}px`;
-    dom.loupe.style.top = `${clientY + 16}px`;
-
-    const lCanvas = dom.loupeCanvas;
-    const lCtx = lCanvas.getContext('2d');
-    lCtx.imageSmoothingEnabled = false;
-
-    lCanvas.width = 100;
-    lCanvas.height = 100;
-
-    const sampleSize = 11;
-    const half = Math.floor(sampleSize / 2);
-    const sx = Math.max(0, canvasX - half);
-    const sy = Math.max(0, canvasY - half);
-
-    lCtx.drawImage(dom.canvas, sx, sy, sampleSize, sampleSize, 0, 0, 100, 100);
-
-    lCtx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
-    lCtx.lineWidth = 2;
-    lCtx.strokeRect(45, 45, 10, 10);
-    lCtx.strokeStyle = 'rgba(0, 0, 0, 0.8)';
-    lCtx.lineWidth = 1;
-    lCtx.strokeRect(44, 44, 12, 12);
+    dom.loupe.style.left = `${relX}px`;
+    dom.loupe.style.top = `${relY}px`;
+    if (pickedColor && pickedColor.hex) {
+      dom.loupe.style.setProperty('--icp-picked-color', pickedColor.hex);
+    }
   }
 
   function addColorToPalette(color) {

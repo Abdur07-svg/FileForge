@@ -3041,12 +3041,12 @@ body.is-native-app #footer-apk-link {
 .password-feedback-msg.error { color: var(--color-danger); }
 .password-feedback-msg.success { color: var(--color-success); }
 
-.icp-canvas-stage { position: relative; overflow: hidden; background: var(--bg-tertiary); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); text-align: center; user-select: none; }
-.icp-loupe { position: absolute; width: 92px; height: 92px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.45); pointer-events: none; overflow: hidden; transform: translate(-50%,-50%); background: #000; z-index: 100; }
-.icp-loupe-crosshair { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
-.icp-loupe-crosshair::before { content: ''; position: absolute; width: 10px; height: 1.5px; background: rgba(255,255,255,0.85); }
-.icp-loupe-crosshair::after { content: ''; position: absolute; width: 1.5px; height: 10px; background: rgba(255,255,255,0.85); }
-.icp-loupe-hex { position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.85); color: #fff; font-size: 0.64rem; font-family: var(--font-mono); padding: 1px 4px; border-radius: 3px; }
+.icp-canvas-stage { position: relative; overflow: visible; background: var(--bg-tertiary); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); text-align: center; user-select: none; }
+.icp-canvas-stage canvas#icp-canvas { cursor: none; touch-action: none; }
+.icp-loupe { position: absolute; width: 28px; height: 28px; pointer-events: none; transform: translate(-8.333%, -91.667%); background: transparent; z-index: 100; color: #111111; }
+.icp-pipette-icon { width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 0 1.5px rgba(255,255,255,0.96)) drop-shadow(0 2px 3px rgba(0,0,0,0.45)); }
+.icp-pipette-fill { fill: var(--icp-picked-color, #ffffff); }
+.icp-pipette-handle { fill: #ffffff; }
 .icp-palette-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(32px, 1fr)); gap: 6px; margin-top: 6px; max-height: 110px; overflow-y: auto; }
 .icp-palette-chip { width: 100%; aspect-ratio: 1/1; border-radius: 4px; border: 1px solid var(--border-color); }
 
@@ -3762,7 +3762,7 @@ pre, code { word-break: break-all; white-space: pre-wrap; max-width: 100%; }
   top: 0;
   left: 0;
   border: 1.5px dashed var(--color-primary);
-  background: var(--color-primary-bg);
+  background: transparent;
   cursor: move;
   user-select: none;
   touch-action: none;

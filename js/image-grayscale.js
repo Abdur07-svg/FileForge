@@ -41,12 +41,14 @@ const ImageGrayscale = (() => {
   }
 
   function bindEvents() {
-    Utils.setupDropZone(dom.dropzone, handleFiles, ['image/*']);
-    dom.browseBtn.addEventListener('click', () => dom.fileInput.click());
-    dom.fileInput.addEventListener('change', (e) => {
-      handleFiles(Array.from(e.target.files));
-      dom.fileInput.value = '';
-    });
+    if (dom.dropzone) Utils.setupDropZone(dom.dropzone, handleFiles, ['image/*']);
+    if (dom.browseBtn && dom.fileInput) {
+      dom.browseBtn.addEventListener('click', () => dom.fileInput.click());
+      dom.fileInput.addEventListener('change', (e) => {
+        handleFiles(Array.from(e.target.files));
+        dom.fileInput.value = '';
+      });
+    }
 
     if (dom.modeSelect) dom.modeSelect.addEventListener('change', () => { if (processedBlob) processGrayscale(); else drawOriginalPreview(); });
     if (dom.contrastSlider) {
@@ -63,9 +65,9 @@ const ImageGrayscale = (() => {
     }
     if (dom.formatSelect) dom.formatSelect.addEventListener('change', () => { if (processedBlob) processGrayscale(); });
 
-    dom.applyBtn.addEventListener('click', () => processGrayscale(true));
-    dom.downloadBtn.addEventListener('click', downloadImage);
-    dom.resetBtn.addEventListener('click', resetTool);
+    if (dom.applyBtn) dom.applyBtn.addEventListener('click', () => processGrayscale(true));
+    if (dom.downloadBtn) dom.downloadBtn.addEventListener('click', downloadImage);
+    if (dom.resetBtn) dom.resetBtn.addEventListener('click', resetTool);
   }
 
   async function handleFiles(files) {
@@ -93,16 +95,20 @@ const ImageGrayscale = (() => {
       currentFile = file;
       processedBlob = null;
 
-      dom.fileNameText.textContent = file.name;
-      dom.fileSizeText.textContent = Utils.formatBytes(file.size);
-      dom.fileDimsText.textContent = `${img.naturalWidth} × ${img.naturalHeight} px`;
+      if (dom.fileNameText) dom.fileNameText.textContent = file.name;
+      if (dom.fileSizeText) dom.fileSizeText.textContent = Utils.formatBytes(file.size);
+      if (dom.fileDimsText) dom.fileDimsText.textContent = `${img.naturalWidth} × ${img.naturalHeight} px`;
 
-      dom.emptyState.classList.add('hidden');
-      dom.workspace.classList.remove('hidden');
-      dom.downloadBtn.classList.add('hidden');
-      dom.downloadBtn.disabled = true;
-      dom.applyBtn.classList.remove('hidden');
-      dom.applyBtn.disabled = false;
+      if (dom.emptyState) dom.emptyState.classList.add('hidden');
+      if (dom.workspace) dom.workspace.classList.remove('hidden');
+      if (dom.downloadBtn) {
+        dom.downloadBtn.classList.add('hidden');
+        dom.downloadBtn.disabled = true;
+      }
+      if (dom.applyBtn) {
+        dom.applyBtn.classList.remove('hidden');
+        dom.applyBtn.disabled = false;
+      }
 
       drawOriginalPreview();
       Utils.showToast(`Loaded "${file.name}". Adjust settings and click "Apply Grayscale Filter".`, 'info');
@@ -173,7 +179,11 @@ const ImageGrayscale = (() => {
 
       gray = Math.max(0, Math.min(255, gray));
 
-      if (mode === 'sepia') {
+      if (mode === 'invert') {
+        data[i] = Math.max(0, Math.min(255, (255 - r) * brightness));
+        data[i + 1] = Math.max(0, Math.min(255, (255 - g) * brightness));
+        data[i + 2] = Math.max(0, Math.min(255, (255 - b) * brightness));
+      } else if (mode === 'sepia') {
         data[i] = Math.min(255, gray * 1.05);
         data[i + 1] = Math.min(255, gray * 0.95);
         data[i + 2] = Math.min(255, gray * 0.82);
